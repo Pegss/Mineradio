@@ -33,6 +33,7 @@ const {
   personalized,
   recommend_resource,
   recommend_songs,
+  personal_fm,
   dj_detail,
   dj_program,
   dj_hot,
@@ -1674,6 +1675,7 @@ async function handleDiscoverHome() {
       loggedIn: false,
       user: null,
       dailySongs: [],
+      privateSongs: [],
       playlists: [],
       podcasts: [],
       mode: 'starter',
@@ -1685,6 +1687,7 @@ async function handleDiscoverHome() {
     dj_hot({ limit: 6, offset: 0, cookie: userCookie, timestamp: Date.now() }),
     recommend_resource({ cookie: userCookie, timestamp: Date.now() }),
     recommend_songs({ cookie: userCookie, timestamp: Date.now() }),
+    personal_fm({ cookie: userCookie, timestamp: Date.now() }),
   ];
   const result = await Promise.allSettled(tasks);
 
@@ -1717,18 +1720,39 @@ async function handleDiscoverHome() {
     const raw = body.data && (body.data.dailySongs || body.data.recommend) || body.recommend || [];
     dailySongs = (Array.isArray(raw) ? raw : [])
       .map(mapSongRecord)
-      .filter(song => song.id && song.name)
-      .slice(0, 12);
+      .filter(song => song.id && song.name);
+  }
+
+  let privateSongs = [];
+  if (result[4].status === 'fulfilled' && result[4].value) {
+    const body = result[4].value.body || {};
+    const raw = body.data || body.songs || [];
+    privateSongs = (Array.isArray(raw) ? raw : [])
+      .map(mapSongRecord)
+      .filter(song => song.id && song.name);
   }
 
   return {
     loggedIn,
     user: loggedIn ? { userId: info.userId, nickname: info.nickname || '', avatar: info.avatar || '' } : null,
     dailySongs,
+    privateSongs,
     playlists: privatePlaylists.concat(publicPlaylists).slice(0, 10),
     podcasts,
     updatedAt: Date.now(),
   };
+}
+
+async function handlePrivateFm() {
+  const info = await getLoginInfo();
+  if (!info || !info.loggedIn) return { loggedIn: false, songs: [], updatedAt: Date.now() };
+  const result = await personal_fm({ cookie: userCookie, timestamp: Date.now() });
+  const body = result && result.body || {};
+  const raw = body.data || body.songs || [];
+  const songs = (Array.isArray(raw) ? raw : [])
+    .map(mapSongRecord)
+    .filter(song => song.id && song.name);
+  return { loggedIn: true, songs, updatedAt: Date.now() };
 }
 
 const QQ_MUSICU_URL = 'https://u.y.qq.com/cgi-bin/musicu.fcg';
@@ -3376,7 +3400,17 @@ const server = http.createServer(async (req, res) => {
       sendJSON(res, await handleDiscoverHome());
     } catch (err) {
       console.error('[DiscoverHome]', err);
-      sendJSON(res, { error: err.message, loggedIn: false, dailySongs: [], playlists: [], podcasts: [] }, 500);
+      sendJSON(res, { error: err.message, loggedIn: false, dailySongs: [], privateSongs: [], playlists: [], podcasts: [] }, 500);
+    }
+    return;
+  }
+
+  if (pn === '/api/discover/private-fm') {
+    try {
+      sendJSON(res, await handlePrivateFm());
+    } catch (err) {
+      console.error('[PrivateFm]', err);
+      sendJSON(res, { error: err.message, loggedIn: false, songs: [] }, 500);
     }
     return;
   }

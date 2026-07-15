@@ -9,6 +9,7 @@ release/
 releases/
 win-unpacked/
 *.exe
+!desktop/foreground-monitor.exe
 *.msi
 *.blockmap
 *.zip

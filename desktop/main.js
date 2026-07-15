@@ -19,9 +19,18 @@ let desktopLyricsHotBounds = null;
 let desktopLyricsLastMiddleAt = 0;
 let wallpaperWindow = null;
 let wallpaperState = {};
+let wallpaperRestoreInProgressUntil = 0;
+let wallpaperControlWindow = null;
+let wallpaperControlVisible = false;
+let wallpaperControlState = {};
+let desktopGuardProcess = null;
+let desktopGuardBuffer = '';
+let desktopGuardState = { active: false, processName: '', coverage: 0, available: false };
+let desktopGuardRestartTimer = null;
 let htmlFullscreenActive = false;
 let windowFullscreenActive = false;
 let mainWindowStateTimer = null;
+let wallpaperEscapeShortcutsRegistered = [];
 const registeredGlobalHotkeys = new Map();
 
 const WINDOWED_ASPECT = 16 / 9;
@@ -32,6 +41,7 @@ const MIN_WINDOWED_HEIGHT = 540;
 const APP_NAME = 'Mineradio';
 const APP_USER_MODEL_ID = 'com.mineradio.desktop';
 const APP_ICON_ICO = path.join(__dirname, '..', 'build', 'icon.ico');
+const FOREGROUND_MONITOR_EXE = path.join(__dirname, 'foreground-monitor.exe');
 const NETEASE_LOGIN_PARTITION = 'persist:mineradio-netease-login';
 const NETEASE_LOGIN_URL = 'https://music.163.com/#/login';
 const QQ_LOGIN_PARTITION = 'persist:mineradio-qqmusic-login';
@@ -126,6 +136,107 @@ function waitForServer(server) {
 function sendWindowState(win) {
   if (!win || win.isDestroyed()) return;
   win.webContents.send('desktop-window-state', getWindowState(win));
+}
+
+function setDesktopGuardState(next = {}) {
+  const normalized = {
+    active: !!next.active,
+    processName: String(next.processName || '').slice(0, 80),
+    coverage: Number.isFinite(Number(next.coverage)) ? Number(next.coverage) : 0,
+    available: next.available !== false,
+  };
+  const changed = normalized.active !== desktopGuardState.active
+    || normalized.processName !== desktopGuardState.processName
+    || Math.abs(normalized.coverage - desktopGuardState.coverage) > 0.01
+    || normalized.available !== desktopGuardState.available;
+  desktopGuardState = normalized;
+  if (desktopGuardState.active && wallpaperControlVisible) setWallpaperControlVisible(false);
+  if (changed) sendWindowState(mainWindow);
+}
+
+function stopDesktopGuardMonitor() {
+  if (desktopGuardRestartTimer) {
+    clearTimeout(desktopGuardRestartTimer);
+    desktopGuardRestartTimer = null;
+  }
+  const child = desktopGuardProcess;
+  desktopGuardProcess = null;
+  desktopGuardBuffer = '';
+  if (child && !child.killed) {
+    try { child.kill(); } catch (_) {}
+  }
+  setDesktopGuardState({ active: false, processName: '', coverage: 0, available: fs.existsSync(FOREGROUND_MONITOR_EXE) });
+}
+
+function startDesktopGuardMonitor() {
+  if (process.platform !== 'win32' || desktopGuardProcess) return;
+  if (desktopGuardRestartTimer) {
+    clearTimeout(desktopGuardRestartTimer);
+    desktopGuardRestartTimer = null;
+  }
+  if (!fs.existsSync(FOREGROUND_MONITOR_EXE)) {
+    setDesktopGuardState({ active: false, available: false });
+    return;
+  }
+  let child;
+  try {
+    child = spawn(FOREGROUND_MONITOR_EXE, [String(process.pid)], {
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (error) {
+    console.warn('Desktop game guard failed to start:', error.message);
+    setDesktopGuardState({ active: false, available: false });
+    return;
+  }
+  desktopGuardProcess = child;
+  console.info('Desktop game guard started:', child.pid);
+  setDesktopGuardState({ active: false, available: true });
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk) => {
+    if (child !== desktopGuardProcess) return;
+    desktopGuardBuffer += chunk;
+    const lines = desktopGuardBuffer.split(/\r?\n/);
+    desktopGuardBuffer = lines.pop() || '';
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      try { setDesktopGuardState({ ...JSON.parse(line), available: true }); }
+      catch (_) {}
+    }
+  });
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (chunk) => {
+    const message = String(chunk || '').trim();
+    if (message) console.warn('Desktop game guard:', message.slice(0, 500));
+  });
+  child.once('error', (error) => {
+    if (child !== desktopGuardProcess) return;
+    desktopGuardProcess = null;
+    console.warn('Desktop game guard error:', error.message);
+    setDesktopGuardState({ active: false, available: false });
+  });
+  child.once('exit', (code, signal) => {
+    if (child !== desktopGuardProcess) return;
+    desktopGuardProcess = null;
+    desktopGuardBuffer = '';
+    console.warn('Desktop game guard exited:', code, signal || '');
+    setDesktopGuardState({ active: false, available: fs.existsSync(FOREGROUND_MONITOR_EXE) });
+    const hasWallpaperWindow = !!(wallpaperWindow && !wallpaperWindow.isDestroyed());
+    if (wallpaperState.enabled && wallpaperState.gameGuard !== false && hasWallpaperWindow) {
+      desktopGuardRestartTimer = setTimeout(() => {
+        desktopGuardRestartTimer = null;
+        startDesktopGuardMonitor();
+      }, 1400);
+    }
+  });
+}
+
+function syncDesktopGuardMonitor() {
+  const hasWallpaperWindow = !!(wallpaperWindow && !wallpaperWindow.isDestroyed());
+  const enabled = wallpaperState.enabled && wallpaperState.gameGuard !== false
+    && hasWallpaperWindow;
+  if (enabled) startDesktopGuardMonitor();
+  else stopDesktopGuardMonitor();
 }
 
 function sendGlobalHotkeyAction(action) {
@@ -241,6 +352,7 @@ function getWindowState(win) {
     hasDisplayOnLeft: false,
     hasDisplayOnRight: false,
     displayBounds: null,
+    desktopGuard: { ...desktopGuardState },
   };
   return {
     isMaximized: win.isMaximized(),
@@ -251,6 +363,9 @@ function getWindowState(win) {
     isMinimized: win.isMinimized(),
     isVisible: win.isVisible(),
     isFocused: win.isFocused(),
+    isWallpaperMode: false,
+    isWallpaperActive: !!(wallpaperState.enabled && wallpaperWindow && !wallpaperWindow.isDestroyed()),
+    desktopGuard: { ...desktopGuardState },
     ...getDisplayState(win),
   };
 }
@@ -1028,10 +1143,42 @@ $target = [IntPtr]::new([Int64]${hwnd})
   });
 }
 
+function detachWallpaperFromWorkerW(win, callback) {
+  if (process.platform !== 'win32' || !win || win.isDestroyed()) {
+    if (typeof callback === 'function') callback();
+    return;
+  }
+  const hwnd = nativeWindowHandleDecimal(win);
+  const script = `
+$ErrorActionPreference = "Stop"
+if (-not ("MineradioNativeWinDetach" -as [type])) {
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class MineradioNativeWinDetach {
+  [DllImport("user32.dll", SetLastError=true)] public static extern IntPtr SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
+  [DllImport("user32.dll", SetLastError=true)] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+}
+"@
+}
+$target = [IntPtr]::new([Int64]${hwnd})
+[MineradioNativeWinDetach]::SetParent($target, [IntPtr]::Zero) | Out-Null
+[MineradioNativeWinDetach]::SetWindowPos($target, [IntPtr]::Zero, 0, 0, 0, 0, 0x0013) | Out-Null
+`;
+  execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], {
+    windowsHide: true,
+    timeout: 5000,
+  }, (error) => {
+    if (error) console.warn('Wallpaper WorkerW detach failed:', error.message);
+    if (typeof callback === 'function') callback();
+  });
+}
+
 function positionWallpaperWindow() {
   if (!wallpaperWindow || wallpaperWindow.isDestroyed()) return;
   const bounds = screen.getPrimaryDisplay().bounds;
-  wallpaperWindow.setBounds(bounds, false);
+  if (typeof wallpaperWindow.setContentBounds === 'function') wallpaperWindow.setContentBounds(bounds, false);
+  else wallpaperWindow.setBounds(bounds, false);
 }
 
 function sendWallpaperState() {
@@ -1039,17 +1186,127 @@ function sendWallpaperState() {
   wallpaperWindow.webContents.send('mineradio-wallpaper-state', wallpaperState);
 }
 
+function broadcastWallpaperEnabledState(enabled) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('mineradio-wallpaper-enabled-state', { enabled: !!enabled });
+  }
+}
+
+function wallpaperControlBounds() {
+  const display = screen.getPrimaryDisplay();
+  const area = display.workArea || display.bounds;
+  const width = Math.min(1120, Math.max(720, Math.round(area.width * 0.58)));
+  const height = 116;
+  return {
+    x: Math.round(area.x + (area.width - width) / 2),
+    y: Math.round(area.y + area.height - height - 38),
+    width,
+    height,
+  };
+}
+
+function sendWallpaperControlState() {
+  if (!wallpaperControlWindow || wallpaperControlWindow.isDestroyed()) return;
+  wallpaperControlWindow.webContents.send('mineradio-wallpaper-control-state', {
+    ...wallpaperControlState,
+    visible: wallpaperControlVisible,
+    wallpaperMode: !!(wallpaperState.enabled && wallpaperWindow && !wallpaperWindow.isDestroyed()),
+  });
+}
+
+function positionWallpaperControlWindow() {
+  if (!wallpaperControlWindow || wallpaperControlWindow.isDestroyed()) return;
+  wallpaperControlWindow.setBounds(wallpaperControlBounds(), false);
+}
+
+function createWallpaperControlWindow() {
+  if (wallpaperControlWindow && !wallpaperControlWindow.isDestroyed()) return wallpaperControlWindow;
+  wallpaperControlWindow = new BrowserWindow({
+    ...wallpaperControlBounds(),
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    resizable: false,
+    movable: false,
+    focusable: false,
+    skipTaskbar: true,
+    show: false,
+    title: 'Mineradio Wallpaper Control',
+    webPreferences: {
+      preload: path.join(__dirname, 'overlay-preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      backgroundThrottling: false,
+    },
+  });
+  wallpaperControlWindow.setIgnoreMouseEvents(true, { forward: true });
+  try {
+    wallpaperControlWindow.setAlwaysOnTop(true, 'screen-saver');
+    wallpaperControlWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  } catch (e) {
+    console.warn('Wallpaper control topmost setup skipped:', e.message);
+  }
+  wallpaperControlWindow.webContents.once('did-finish-load', sendWallpaperControlState);
+  wallpaperControlWindow.on('closed', () => {
+    wallpaperControlWindow = null;
+    wallpaperControlVisible = false;
+  });
+  wallpaperControlWindow.loadURL(overlayUrl('wallpaper-control.html')).catch((e) => console.warn('Wallpaper control load failed:', e.message));
+  return wallpaperControlWindow;
+}
+
+function setWallpaperControlVisible(visible) {
+  if (visible && desktopGuardState.active) {
+    wallpaperControlVisible = false;
+    return;
+  }
+  wallpaperControlVisible = !!visible;
+  if (!wallpaperControlVisible && (!wallpaperControlWindow || wallpaperControlWindow.isDestroyed())) return;
+  const win = createWallpaperControlWindow();
+  if (!win || win.isDestroyed()) return;
+  positionWallpaperControlWindow();
+  if (wallpaperControlVisible) {
+    win.setIgnoreMouseEvents(false);
+    win.showInactive();
+  } else {
+    win.setIgnoreMouseEvents(true, { forward: true });
+    win.hide();
+  }
+  sendWallpaperControlState();
+}
+
+function toggleWallpaperControlWindow() {
+  setWallpaperControlVisible(!wallpaperControlVisible);
+}
+
+function closeWallpaperControlWindow() {
+  wallpaperControlVisible = false;
+  if (wallpaperControlWindow && !wallpaperControlWindow.isDestroyed()) {
+    wallpaperControlWindow.close();
+  }
+  wallpaperControlWindow = null;
+}
+
 function createWallpaperWindow(payload = {}) {
+  if (Date.now() < wallpaperRestoreInProgressUntil) return wallpaperWindow;
   wallpaperState = { ...wallpaperState, ...payload, enabled: true };
   if (wallpaperWindow && !wallpaperWindow.isDestroyed()) {
     positionWallpaperWindow();
     sendWallpaperState();
+    syncDesktopGuardMonitor();
+    broadcastWallpaperEnabledState(true);
+    sendWindowState(mainWindow);
     return wallpaperWindow;
   }
   const bounds = screen.getPrimaryDisplay().bounds;
   wallpaperWindow = new BrowserWindow({
     ...bounds,
     frame: false,
+    thickFrame: false,
+    roundedCorners: false,
+    useContentSize: true,
     transparent: false,
     backgroundColor: '#050608',
     hasShadow: false,
@@ -1078,23 +1335,60 @@ function createWallpaperWindow(payload = {}) {
   wallpaperWindow.webContents.once('did-finish-load', sendWallpaperState);
   wallpaperWindow.on('closed', () => {
     wallpaperWindow = null;
+    syncDesktopGuardMonitor();
+    sendWindowState(mainWindow);
   });
-  wallpaperWindow.loadURL(overlayUrl('wallpaper.html')).catch((e) => console.warn('Wallpaper load failed:', e.message));
+  wallpaperWindow.loadURL(overlayUrl('index.html?wallpaperReplica=1')).catch((e) => console.warn('Wallpaper load failed:', e.message));
+  syncDesktopGuardMonitor();
+  broadcastWallpaperEnabledState(true);
+  sendWindowState(mainWindow);
   return wallpaperWindow;
 }
 
 function closeWallpaperWindow() {
   wallpaperState = { ...wallpaperState, enabled: false };
+  stopDesktopGuardMonitor();
+  wallpaperRestoreInProgressUntil = Date.now() + 2000;
+  broadcastWallpaperEnabledState(false);
+  setWallpaperControlVisible(false);
   if (wallpaperWindow && !wallpaperWindow.isDestroyed()) {
     sendWallpaperState();
     wallpaperWindow.close();
   }
   wallpaperWindow = null;
+  sendWindowState(mainWindow);
 }
 
 function closeOverlayWindows() {
   closeDesktopLyricsWindow();
   closeWallpaperWindow();
+  closeWallpaperControlWindow();
+}
+
+function registerWallpaperEscapeShortcut() {
+  if (wallpaperEscapeShortcutsRegistered.length) return;
+  const requestWallpaperToggle = () => {
+    const wallpaperMode = !!(wallpaperState.enabled && wallpaperWindow && !wallpaperWindow.isDestroyed());
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('mineradio-wallpaper-toggle-request', { wallpaperMode });
+    } else if (wallpaperMode) {
+      closeWallpaperWindow();
+    }
+  };
+  const toggleControl = () => {
+    toggleWallpaperControlWindow();
+  };
+  const shortcuts = [
+    ['Control+Alt+Shift+F12', requestWallpaperToggle],
+    ['Control+Alt+Shift+F11', toggleControl],
+  ];
+  for (const [accelerator, handler] of shortcuts) {
+    try {
+      if (globalShortcut.register(accelerator, handler)) {
+        wallpaperEscapeShortcutsRegistered.push(accelerator);
+      }
+    } catch (e) {}
+  }
 }
 
 ipcMain.handle('desktop-window-minimize', (event) => {
@@ -1302,6 +1596,8 @@ ipcMain.handle('mineradio-wallpaper-set-enabled', async (_event, enabled, payloa
 ipcMain.handle('mineradio-wallpaper-update', async (_event, payload) => {
   try {
     wallpaperState = { ...wallpaperState, ...(payload || {}) };
+    wallpaperControlState = { ...wallpaperControlState, ...(payload || {}) };
+    sendWallpaperControlState();
     if (wallpaperState.enabled) {
       createWallpaperWindow(wallpaperState);
       if (wallpaperWindow && !wallpaperWindow.isDestroyed()) {
@@ -1314,6 +1610,36 @@ ipcMain.handle('mineradio-wallpaper-update', async (_event, payload) => {
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message || 'WALLPAPER_UPDATE_FAILED' };
+  }
+});
+
+ipcMain.on('mineradio-wallpaper-frame', (event, payload) => {
+  if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents) return;
+  if (!wallpaperState.enabled || !wallpaperWindow || wallpaperWindow.isDestroyed()) return;
+  wallpaperWindow.webContents.send('mineradio-wallpaper-frame', {
+    ...(payload || {}),
+    desktopGuard: { ...desktopGuardState },
+  });
+});
+
+ipcMain.handle('mineradio-wallpaper-control-action', async (_event, action) => {
+  try {
+    const normalized = String(action || '').trim();
+    if (mainWindow && !mainWindow.isDestroyed() && normalized) {
+      mainWindow.webContents.send('mineradio-wallpaper-control-command', { action: normalized });
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message || 'WALLPAPER_CONTROL_ACTION_FAILED' };
+  }
+});
+
+ipcMain.handle('mineradio-wallpaper-control-hide', async () => {
+  try {
+    setWallpaperControlVisible(false);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message || 'WALLPAPER_CONTROL_HIDE_FAILED' };
   }
 });
 
@@ -1442,10 +1768,12 @@ if (!gotSingleInstanceLock) {
     screen.on('display-metrics-changed', () => {
       positionDesktopLyricsWindow();
       positionWallpaperWindow();
+      positionWallpaperControlWindow();
       scheduleWindowStateSend(mainWindow);
     });
     screen.on('display-added', () => scheduleWindowStateSend(mainWindow));
     screen.on('display-removed', () => scheduleWindowStateSend(mainWindow));
+    registerWallpaperEscapeShortcut();
     await createWindow();
   });
 
@@ -1459,7 +1787,12 @@ if (!gotSingleInstanceLock) {
   });
 
   app.on('before-quit', () => {
+    stopDesktopGuardMonitor();
     unregisterMineradioGlobalHotkeys();
+    for (const accelerator of wallpaperEscapeShortcutsRegistered) {
+      try { globalShortcut.unregister(accelerator); } catch (e) {}
+    }
+    wallpaperEscapeShortcutsRegistered = [];
     closeOverlayWindows();
     if (localServer && localServer.close) localServer.close();
   });

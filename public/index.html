@@ -10,6 +10,8 @@
 <script src="vendor/music-tempo.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script>
+window.MINERADIO_WALLPAPER_REPLICA = new URLSearchParams(window.location.search).get('wallpaperReplica') === '1';
+if (window.MINERADIO_WALLPAPER_REPLICA) document.documentElement.classList.add('wallpaper-replica-root');
 try {
   document.documentElement.classList.add(localStorage.getItem('mineradio-diy-player-mode-v1') === '1' ? 'diy-mode-preload' : 'simple-mode-preload');
 } catch (e) {
@@ -80,6 +82,45 @@ body.fullscreen-diy-peek #fullscreen-diy-zone,#fullscreen-diy-zone:hover{pointer
 body.fullscreen-diy-peek #fullscreen-diy-btn,#fullscreen-diy-zone:hover #fullscreen-diy-btn{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
 body.desktop-shell.desktop-fullscreen #search-area.peek{top:24px}
 body.desktop-shell.desktop-fullscreen #top-right{top:24px}
+body.desktop-shell.wallpaper-shell #desktop-titlebar,
+body.desktop-shell.wallpaper-shell #top-right,
+body.desktop-shell.wallpaper-shell #search-area,
+body.desktop-shell.wallpaper-shell #fx-fab,
+body.desktop-shell.wallpaper-shell #fx-fab-hide-btn,
+body.desktop-shell.wallpaper-shell #fx-panel,
+body.desktop-shell.wallpaper-shell #playlist-panel,
+body.desktop-shell.wallpaper-shell #fullscreen-diy-zone,
+body.desktop-shell.wallpaper-shell #trial-banner,
+body.desktop-shell.wallpaper-shell #source-fallback-notice,
+body.desktop-shell.wallpaper-shell #ai-depth-chip,
+body.desktop-shell.wallpaper-shell #beat-chip,
+body.desktop-shell.wallpaper-shell #toast,
+body.desktop-shell.wallpaper-shell .modal-mask,
+body.desktop-shell.wallpaper-shell .hotkey-modal{display:none!important;opacity:0!important;pointer-events:none!important}
+body.desktop-shell.wallpaper-shell #desktop-window-shell{border-radius:0!important;clip-path:none!important;box-shadow:none!important}
+body.desktop-shell.wallpaper-shell #bottom-bar{bottom:5.8vh}
+html.wallpaper-replica-root,html.wallpaper-replica-root body{background:#000!important}
+body.wallpaper-replica{pointer-events:none!important;cursor:none!important}
+body.wallpaper-replica #splash,
+body.wallpaper-replica #empty-home,
+body.wallpaper-replica #hint,
+body.wallpaper-replica #idle-guide-canvas,
+body.wallpaper-replica #login-guide-canvas,
+body.wallpaper-replica #hand-canvas,
+body.wallpaper-replica #drop-overlay,
+body.wallpaper-replica #upload-tip,
+body.wallpaper-replica #free-camera-hint,
+body.wallpaper-replica #bottom-handle{display:none!important;opacity:0!important;pointer-events:none!important}
+body.wallpaper-replica #bottom-bar,
+body.wallpaper-replica #bottom-bar.visible,
+body.wallpaper-replica #bottom-bar.soft-hidden{opacity:.90!important;pointer-events:none!important;transform:translateX(-50%) translateY(0) scale(1)!important;filter:none!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.wallpaper-replica #bottom-bar{bottom:30px!important;width:min(1320px,calc(100vw - 112px))!important;padding:0!important;gap:0!important;border-radius:0!important}
+body.wallpaper-replica #bottom-bar #controls{display:none!important}
+body.wallpaper-replica #bottom-bar #progress-bar{display:block!important;width:100%!important;height:3px!important;margin:0!important;background:rgba(255,255,255,.10)!important;box-shadow:0 0 18px rgba(var(--fc-accent-rgb),.08)!important}
+body.wallpaper-replica #bottom-bar #progress-fill{box-shadow:0 0 18px rgba(var(--fc-accent-rgb),.32)!important}
+body.wallpaper-replica #bottom-bar #progress-thumb{display:none!important}
+body.wallpaper-replica #canvas-container{opacity:1!important;visibility:visible!important;transform:none!important}
+body.wallpaper-replica.render-deep-sleep #canvas-container{opacity:1!important;visibility:visible!important}
 @media (max-width:720px){body.desktop-shell #top-right{right:12px;top:58px}body.desktop-shell #search-area.peek{top:58px}}
 @media (max-width:720px){#fullscreen-diy-zone{height:48px}#fullscreen-diy-btn{min-width:96px;height:32px}}
 
@@ -1187,6 +1228,7 @@ body.desktop-shell.diy-mode #bottom-bar.stage-mode{left:50%;width:min(1080px,cal
 .fx-toggle.dev-locked .dot{background:rgba(255,255,255,.10);box-shadow:none}
 .fx-toggle.dev-locked.on{color:rgba(255,255,255,.38)!important;background:rgba(255,255,255,.018)!important;border-color:rgba(255,255,255,.045)!important}
 .fx-dev-badge{display:inline-flex;align-items:center;margin-left:5px;padding:1px 5px;border-radius:999px;border:1px solid rgba(244,210,138,.28);background:rgba(244,210,138,.08);color:rgba(244,210,138,.76);font-style:normal;font-size:9px;font-weight:800;line-height:1.35;vertical-align:1px;letter-spacing:.05em}
+.fx-toggle:not(.dev-locked) .fx-dev-badge{display:none}
 .fx-slider.dev-locked{opacity:.48;filter:saturate(.72)}
 .fx-slider.dev-locked input{cursor:not-allowed}
 
@@ -1944,16 +1986,16 @@ html.control-glass-svg-ok #visual-guide-btn:hover{
         <div class="home-card-sub" id="home-weather-card-sub">打开左侧歌单库</div>
         <div class="home-card-art" id="home-weather-art"></div>
       </button>
-      <button class="home-card" data-home-tone="mix" type="button" onclick="playHomeSong(0)">
+      <button class="home-card" data-home-tone="mix" type="button" onclick="openHomeRecommendation('daily')">
         <div class="home-card-label">Daily</div>
         <div class="home-card-title" id="home-daily-title">每日推荐</div>
         <div class="home-card-sub" id="home-daily-sub">登录后同步你的今日歌曲</div>
         <div class="home-card-art" id="home-daily-art"></div>
       </button>
-      <button class="home-card" data-home-tone="playlist" type="button" onclick="playHomeSong(1)">
-        <div class="home-card-label">Song</div>
-        <div class="home-card-title" id="home-private-title">私人电台</div>
-        <div class="home-card-sub" id="home-private-sub">从你的推荐和歌单里开播</div>
+      <button class="home-card" data-home-tone="playlist" type="button" onclick="openHomeRecommendation('private-roam')">
+        <div class="home-card-label">Roam</div>
+        <div class="home-card-title" id="home-private-title">私人漫游</div>
+        <div class="home-card-sub" id="home-private-sub">登录后开启你的无限漫游</div>
         <div class="home-card-art" id="home-private-art"></div>
       </button>
       <button class="home-card" data-home-tone="mix" type="button" onclick="playHomeRecent()">
@@ -1968,10 +2010,10 @@ html.control-glass-svg-ok #visual-guide-btn:hover{
         <div class="home-card-sub" id="home-profile-sub">播放几首后生成偏好</div>
         <div class="home-card-art" id="home-profile-art"></div>
       </button>
-      <button class="home-card" data-home-tone="local" type="button" onclick="playHomeSong(2)">
-        <div class="home-card-label">Song</div>
-        <div class="home-card-title" id="home-library-title">常听歌手</div>
-        <div class="home-card-sub" id="home-library-sub">你的偏好会在这里汇总</div>
+      <button class="home-card" data-home-tone="local" type="button" onclick="openHomePlaylist(0)">
+        <div class="home-card-label">Playlist</div>
+        <div class="home-card-title" id="home-library-title">推荐歌单</div>
+        <div class="home-card-sub" id="home-library-sub">为你挑选的完整歌单</div>
         <div class="home-card-art" id="home-library-art"></div>
       </button>
     </div>
@@ -2010,6 +2052,12 @@ html.control-glass-svg-ok #visual-guide-btn:hover{
 
   <div class="fx-section-label">视觉预设</div>
   <div class="preset-grid" id="preset-grid"></div>
+  <div class="fx-section-label">舞台氛围</div>
+  <div class="fx-seg" id="stage-mood-seg">
+    <button type="button" data-stage-mood="calm" onclick="setStageMood('calm')">静谧</button>
+    <button type="button" data-stage-mood="immersive" onclick="setStageMood('immersive')">沉浸</button>
+    <button type="button" data-stage-mood="live" onclick="setStageMood('live')">现场</button>
+  </div>
   <div class="fx-section-label">用户存档</div>
   <div class="user-archive-grid" id="user-archive-grid"></div>
   <div class="fx-section-label">自定义颜色</div>
@@ -2146,11 +2194,17 @@ html.control-glass-svg-ok #visual-guide-btn:hover{
     </div>
     <div class="fx-fold-body">
       <div class="fx-toggle-grid">
+        <div class="fx-toggle" id="t-immersiveDirector" onclick="toggleFx('immersiveDirector')"><span>沉浸导演</span><span class="dot"></span></div>
+        <div class="fx-toggle" id="t-trackTransition" onclick="toggleFx('trackTransition')"><span>粒子切歌</span><span class="dot"></span></div>
+        <div class="fx-toggle" id="t-coverWorld" onclick="toggleFx('coverWorld')"><span>封面空间</span><span class="dot"></span></div>
+        <div class="fx-toggle" id="t-stageAura" onclick="toggleFx('stageAura')"><span>舞台光场</span><span class="dot"></span></div>
+        <div class="fx-toggle" id="t-gameGuard" onclick="toggleFx('gameGuard')"><span>游戏保护</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-float" onclick="toggleFx('floatLayer')"><span>浮空粒子层</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-cinema" onclick="toggleFx('cinema')"><span>电影镜头</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-lyricGlow" onclick="toggleFx('lyricGlow')"><span>歌词溢光</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-lyricGlowBeat" onclick="toggleFx('lyricGlowBeat')"><span>鼓点溢光</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-lyricGlowParticles" onclick="toggleFx('lyricGlowParticles')"><span>歌词光粒</span><span class="dot"></span></div>
+        <div class="fx-toggle" id="t-dualLineLyrics" onclick="toggleFx('dualLineLyrics')"><span>双行歌词</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-lyricCameraLock" onclick="toggleFx('lyricCameraLock')"><span>歌词镜头绑定</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-bloom" onclick="toggleFx('bloom')"><span>粒子溢光</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-edge" onclick="toggleFx('edge')"><span>轮廓高亮</span><span class="dot"></span></div>
@@ -2158,7 +2212,7 @@ html.control-glass-svg-ok #visual-guide-btn:hover{
         <div class="fx-toggle" id="t-desktopLyricsClickThrough" onclick="toggleFx('desktopLyricsClickThrough')" title="锁定后防误触；鼠标移到桌面歌词上按中键可锁定/解锁"><span>桌面歌词锁定</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-desktopLyricsCinema" onclick="toggleFx('desktopLyricsCinema')" title="桌面歌词绑定鼓点电影震动，基础漂浮始终保留"><span>桌面歌词电影震动</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-desktopLyricsHighlight" onclick="toggleFx('desktopLyricsHighlight')" title="桌面歌词按播放进度高亮"><span>桌面歌词高亮跟随</span><span class="dot"></span></div>
-        <div class="fx-toggle dev-locked" id="t-wallpaperMode" onclick="toggleFx('wallpaperMode')" title="开发中，暂不可用"><span>壁纸模式<em class="fx-dev-badge">开发中</em></span><span class="dot"></span></div>
+        <div class="fx-toggle" id="t-wallpaperMode" onclick="toggleFx('wallpaperMode')" title="播放时可进入桌面壁纸模式"><span>壁纸模式</span><span class="dot"></span></div>
       </div>
       <div class="fx-section-label">桌面 / 壁纸</div>
       <div class="fx-slider"><label>桌面歌词大小</label><input id="fx-desktoplyricssize" type="range" min="0.72" max="1.55" step="0.01"><output></output></div>
@@ -2671,6 +2725,17 @@ html.control-glass-svg-ok #visual-guide-btn:hover{
 <script>
 'use strict';
 
+var wallpaperReplicaMode = window.MINERADIO_WALLPAPER_REPLICA === true;
+var wallpaperReplicaState = { enabled:true, playing:false, frame:null, lastFrameAt:0, sourceActive:false, lastProgress:-1 };
+var wallpaperReplicaLastCover = '';
+var wallpaperReplicaFxKey = '';
+var wallpaperReplicaQueueKey = '';
+if (wallpaperReplicaMode) {
+  document.documentElement.classList.add('desktop-shell-root', 'wallpaper-replica-root');
+  document.body.classList.add('desktop-shell', 'wallpaper-shell', 'wallpaper-replica');
+  document.body.classList.remove('splash-active', 'splash-revealing', 'empty-home-active', 'home-controls-locked');
+}
+
 // ============================================================
 //  Global State
 // ============================================================
@@ -2725,18 +2790,20 @@ var FX_FAB_AUTO_HIDE_STORE_KEY = 'mineradio-fx-fab-auto-hide-v1';
 var CONTROLS_AUTO_HIDE_STORE_KEY = 'mineradio-controls-auto-hide-v1';
 var FREE_CAMERA_STORE_KEY = 'mineradio-free-camera-v1';
 var HOTKEY_SETTINGS_STORE_KEY = 'mineradio-hotkey-settings-v1';
+var HOTKEY_GLOBAL_DISABLED_STORE_KEY = 'mineradio-global-hotkeys-disabled-v1';
+var PLAY_QUEUE_STORE_KEY = 'mineradio-play-queue-v1';
 var VISUAL_GUIDE_SEEN_STORE_KEY = 'mineradio-visual-guide-seen-v2';
 var LOCAL_BEATMAP_STORE_KEY = 'mineradio-local-beatmaps-v1';
 var LOCAL_BEAT_PREF_STORE_KEY = 'mineradio-local-beatmap-prefs-v1';
 var LOCAL_BEAT_COMBOS = ['', 'downbeat', 'push', 'drop', 'rebound', 'accent'];
 var HOTKEY_ACTIONS = [
-  { key:'togglePlay', label:'播放 / 暂停', category:'播放', local:'Space', global:'Ctrl+Alt+Space' },
-  { key:'prevTrack', label:'上一首', category:'播放', local:'ArrowLeft', global:'Ctrl+Alt+ArrowLeft' },
-  { key:'nextTrack', label:'下一首', category:'播放', local:'ArrowRight', global:'Ctrl+Alt+ArrowRight' },
-  { key:'volumeUp', label:'音量增加', category:'音量', local:'ArrowUp', global:'Ctrl+Alt+ArrowUp' },
-  { key:'volumeDown', label:'音量降低', category:'音量', local:'ArrowDown', global:'Ctrl+Alt+ArrowDown' },
-  { key:'toggleFullscreen', label:'全屏', category:'窗口', local:'KeyF', global:'Ctrl+Alt+KeyF' },
-  { key:'toggleDesktopLyrics', label:'桌面歌词', category:'歌词', local:'Alt+KeyL', global:'Ctrl+Alt+KeyL' }
+  { key:'togglePlay', label:'播放 / 暂停', category:'播放', local:'Space', global:'' },
+  { key:'prevTrack', label:'上一首', category:'播放', local:'ArrowLeft', global:'' },
+  { key:'nextTrack', label:'下一首', category:'播放', local:'ArrowRight', global:'' },
+  { key:'volumeUp', label:'音量增加', category:'音量', local:'ArrowUp', global:'' },
+  { key:'volumeDown', label:'音量降低', category:'音量', local:'ArrowDown', global:'' },
+  { key:'toggleFullscreen', label:'全屏', category:'窗口', local:'KeyF', global:'' },
+  { key:'toggleDesktopLyrics', label:'桌面歌词', category:'歌词', local:'Alt+KeyL', global:'' }
 ];
 var hotkeyCaptureState = null;
 var hotkeyGlobalStatus = {};
@@ -2746,6 +2813,39 @@ var customLyricMap = readCustomLyricMap();
 var customLyricPrefs = readCustomLyricPrefs();
 var localBeatMapCache = readLocalBeatMapCache();
 var localBeatMapPrefs = readLocalBeatPrefs();
+
+function sanitizeStoredQueueSong(song) {
+  if (!song || typeof song !== 'object') return null;
+  var copy = {};
+  ['id','mid','songmid','name','title','artist','cover','album','duration','source','provider','type','url','picUrl','coverUrl','artists','ar'].forEach(function(key){
+    if (Object.prototype.hasOwnProperty.call(song, key)) copy[key] = song[key];
+  });
+  if (!copy.name && copy.title) copy.name = copy.title;
+  if (!copy.title && copy.name) copy.title = copy.name;
+  return copy.name || copy.id || copy.url ? copy : null;
+}
+function savePlayQueueState() {
+  try {
+    var songs = (playQueue || []).map(sanitizeStoredQueueSong).filter(Boolean).slice(0, 500);
+    localStorage.setItem(PLAY_QUEUE_STORE_KEY, JSON.stringify({
+      queue: songs,
+      currentIdx: clampRange(Number(currentIdx) || 0, -1, Math.max(-1, songs.length - 1)),
+      savedAt: Date.now()
+    }));
+  } catch (e) {}
+}
+function restorePlayQueueState() {
+  try {
+    var raw = JSON.parse(localStorage.getItem(PLAY_QUEUE_STORE_KEY) || '{}') || {};
+    var songs = Array.isArray(raw.queue) ? raw.queue.map(sanitizeStoredQueueSong).filter(Boolean) : [];
+    if (!songs.length) return false;
+    playQueue = songs.map(cloneSong);
+    currentIdx = clampRange(Number(raw.currentIdx), 0, Math.max(0, playQueue.length - 1));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 var playbackQuality = readPlaybackQualityPreference();
 var qqPlaybackQualityCeiling = '';
 var coverCropState = null, coverCropBound = false;
@@ -2761,8 +2861,10 @@ var visualGuideState = { bottomWasVisible: false, searchWasPeek: false, manual: 
 var emptyHomeActive = false;
 var homeForcedOpen = false;
 var homeSuppressed = false;
-var homeDiscoverState = { loading: false, loaded: false, loggedIn: false, mode: 'starter', songs: [], playlists: [], podcasts: [], error: '', updatedAt: 0 };
+var homeDiscoverState = { loading: false, loaded: false, loggedIn: false, mode: 'starter', songs: [], privateSongs: [], playlists: [], podcasts: [], error: '', updatedAt: 0 };
 var homeDiscoverToken = 0;
+var privateRoamLoadPromise = null;
+var privateRoamAppendPromise = null;
 var homeVisualPresetActive = false;
 var homeVisualPrevPreset = 0;
 var HOME_LISTEN_STATS_KEY = 'mineradio-listen-stats-v1';
@@ -2804,6 +2906,7 @@ var miniQueueRenderSeq = 0, queueRenderSeq = 0, playlistRenderSeq = 0;
 var queuePanelDirty = false;
 var PLAYLIST_PANEL_BATCH_SIZE = 28;
 var playlistPanelRenderLimit = PLAYLIST_PANEL_BATCH_SIZE;
+var playlistPanelRenderTotal = 0;
 var playlistPanelLazyBound = false;
 var PLAYLIST_DETAIL_INITIAL_RENDER = 64;
 var PLAYLIST_DETAIL_BATCH_SIZE = 48;
@@ -3194,14 +3297,15 @@ function maybeAnnounceDjMode() {
 
 // fx 状态: 预设 + 主滑块 + 开关 + 三态
 var fxDefaults = {
-  preset: 0,            // 0=emily cover, 1=tunnel, 2=orbit, 3=void, 4=vinyl, 5=wallpaper, 6=skull
-  intensity: 0.85,
-  cinemaShake: 0.5,
-  depth: 1.0,
+  preset: 0,            // 0=emily cover, 1=tunnel, 2=orbit, 3=void, 4=vinyl, 5=wallpaper, 6=skull, 7=lumen
+  stageMood: 'immersive',
+  intensity: 1.34,
+  cinemaShake: 0.86,
+  depth: 1.46,
   coverResolution: 1.55,
-  point: 1.0, speed: 1.0, twist: 0.0, color: 1.10, scatter: 0.0, bgFade: 0.20,
-  bloomStrength: 0.62,
-  lyricGlowStrength: 0.28,
+  point: 0.66, speed: 0.86, twist: 0.12, color: 1.28, scatter: 0.06, bgFade: 0.36,
+  bloomStrength: 0.46,
+  lyricGlowStrength: 0.36,
   lyricScale: 1.0,
   lyricOffsetX: 0,
   lyricOffsetY: 0,
@@ -3241,9 +3345,15 @@ var fxDefaults = {
   desktopLyricsFps: 60,
   wallpaperMode: false,
   wallpaperOpacity: 1,
+  immersiveDirector: true,
+  trackTransition: true,
+  coverWorld: true,
+  stageAura: true,
+  gameGuard: true,
   floatLayer: false, cinema: true, edge: false, aiDepth: false, bloom: false, lyricGlow: true,
   lyricGlowBeat: true,
-  lyricGlowParticles: false,
+  lyricGlowParticles: true,
+  dualLineLyrics: true,
   lyricCameraLock: false,
   particleLyrics: true,    // v7.2: 粒子歌词
   backCover: false,        // 旧的封面背面粒子层关闭；浮空粒子层会跟随封面翻转
@@ -3272,18 +3382,19 @@ var PACKAGED_DEFAULT_USER_FX_ARCHIVE_SAVED_AT = 1782273019045;
 var PACKAGED_DEFAULT_FX_SNAPSHOT = Object.freeze({
   visualPresetSchema: VISUAL_PRESET_SCHEMA,
   preset: 0,
-  intensity: 0.85,
-  cinemaShake: 0.5,
-  depth: 1,
+  stageMood: 'immersive',
+  intensity: 1.34,
+  cinemaShake: 0.86,
+  depth: 1.46,
   coverResolution: 1.55,
-  point: 1,
-  speed: 1,
-  twist: 0,
-  color: 1.1,
-  scatter: 0,
-  bgFade: 0.2,
-  bloomStrength: 0.62,
-  lyricGlowStrength: 0.28,
+  point: 0.66,
+  speed: 0.86,
+  twist: 0.12,
+  color: 1.28,
+  scatter: 0.06,
+  bgFade: 0.36,
+  bloomStrength: 0.46,
+  lyricGlowStrength: 0.36,
   lyricScale: 1,
   lyricOffsetX: 0,
   lyricOffsetY: 0,
@@ -3319,7 +3430,13 @@ var PACKAGED_DEFAULT_FX_SNAPSHOT = Object.freeze({
   bloom: false,
   lyricGlow: true,
   lyricGlowBeat: true,
-  lyricGlowParticles: false,
+  lyricGlowParticles: true,
+  dualLineLyrics: true,
+  immersiveDirector: true,
+  trackTransition: true,
+  coverWorld: true,
+  stageAura: true,
+  gameGuard: true,
   desktopLyrics: false,
   desktopLyricsSize: 1,
   desktopLyricsOpacity: 0.92,
@@ -3356,20 +3473,20 @@ function packagedDefaultLyricLayoutRaw() {
   return Object.assign({ desktopLyricsSchema: 'desktop-lyrics-v3' }, clonePackagedDefaultFxSnapshot());
 }
 var DEVELOPMENT_LOCKED_FX = {
-  wallpaperMode: true
+  wallpaperMode: false
 };
 function isDevelopmentLockedFx(key) {
   return !!DEVELOPMENT_LOCKED_FX[key];
 }
 function normalizeDevelopmentLockedFxState() {
   if (!fx) return;
-  fx.wallpaperMode = false;
+  if (isDevelopmentLockedFx('wallpaperMode')) fx.wallpaperMode = false;
 }
 function readSavedPlaybackVisualPreset() {
   try {
     var raw = JSON.parse(localStorage.getItem(LYRIC_LAYOUT_STORE_KEY) || '{}') || {};
     if (!Object.prototype.hasOwnProperty.call(raw, 'preset')) return fxDefaults.preset;
-    var savedPreset = clampRange(Number(raw.preset) || 0, 0, 6);
+    var savedPreset = clampRange(Number(raw.preset) || 0, 0, 7);
     if (savedPreset === 3 && raw.visualPresetSchema !== VISUAL_PRESET_SCHEMA) savedPreset = 5;
     return savedPreset;
   } catch (e) {
@@ -3379,7 +3496,190 @@ function readSavedPlaybackVisualPreset() {
 var playbackVisualPreset = readSavedPlaybackVisualPreset();
 var startupVisualPreviewActive = false;
 var fx = Object.assign({}, fxDefaults, readSavedLyricLayout());
+var IMMERSIVE_NEON_TUNING_KEY = 'mineradio-immersive-neon-tuning-v2';
+var immersiveNeonTuningApplied = false;
+try {
+  if (localStorage.getItem(IMMERSIVE_NEON_TUNING_KEY) !== '1') {
+    Object.assign(fx, {
+      preset: 0,
+      intensity: 1.34,
+      cinemaShake: 0.86,
+      depth: 1.46,
+      coverResolution: 1.55,
+      point: 0.66,
+      speed: 0.86,
+      twist: 0.12,
+      color: 1.28,
+      scatter: 0.06,
+      bgFade: 0.36,
+      bloomStrength: 0.46,
+      lyricGlowStrength: 0.36,
+      bloom: false,
+      edge: false,
+      lyricGlow: true,
+      lyricGlowBeat: true,
+      lyricGlowParticles: true,
+      immersiveDirector: true,
+      trackTransition: true,
+      coverWorld: true,
+      stageAura: true,
+      gameGuard: true
+    });
+    playbackVisualPreset = 0;
+    localStorage.setItem(IMMERSIVE_NEON_TUNING_KEY, '1');
+    immersiveNeonTuningApplied = true;
+  }
+} catch (e) {}
 normalizeDevelopmentLockedFxState();
+if (immersiveNeonTuningApplied) setTimeout(function(){ saveLyricLayout(); }, 0);
+var immersiveDirectorState = {
+  phase: 'idle',
+  candidate: 'idle',
+  candidateFor: 0,
+  trackFloor: 0.08,
+  trackCeil: 0.55,
+  normalizedEnergy: 0,
+  flux: 0,
+  trend: 0,
+  lastSignal: 0,
+  beatDensity: 0,
+  sectionMomentum: 0,
+  peakForecast: 0,
+  lastBeatPulse: 0,
+  fastEnergy: 0,
+  slowEnergy: 0,
+  particle: 1,
+  camera: 1,
+  depth: 1,
+  bloom: 1,
+  worldYaw: 0,
+  worldPitch: 0,
+  guardActive: false,
+  updatedAt: 0
+};
+var STAGE_MOOD_PROFILES = {
+  calm:      { particle:0.78, camera:0.62, depth:0.88, bloom:0.72, aura:0.76, release:0.24 },
+  immersive: { particle:1.00, camera:1.00, depth:1.00, bloom:1.00, aura:1.00, release:0.64 },
+  live:      { particle:1.13, camera:1.10, depth:1.08, bloom:1.15, aura:1.12, release:1.00 }
+};
+function activeStageMoodProfile() {
+  var key = fx && /^(calm|immersive|live)$/.test(String(fx.stageMood || '')) ? fx.stageMood : 'immersive';
+  return STAGE_MOOD_PROFILES[key] || STAGE_MOOD_PROFILES.immersive;
+}
+var IMMERSIVE_DIRECTOR_PROFILES = {
+  idle:  { particle:0.62, camera:0.46, depth:0.72, bloom:0.52 },
+  intro: { particle:0.76, camera:0.64, depth:0.90, bloom:0.70 },
+  verse: { particle:0.88, camera:0.78, depth:1.00, bloom:0.84 },
+  lift:  { particle:1.02, camera:0.98, depth:1.10, bloom:1.02 },
+  peak:  { particle:1.16, camera:1.16, depth:1.20, bloom:1.18 },
+  outro: { particle:0.72, camera:0.58, depth:0.86, bloom:0.64 }
+};
+window.__mineradioDirector = immersiveDirectorState;
+function resetImmersiveDirector() {
+  immersiveDirectorState.phase = 'intro';
+  immersiveDirectorState.candidate = 'intro';
+  immersiveDirectorState.candidateFor = 0;
+  immersiveDirectorState.trackFloor = 0.08;
+  immersiveDirectorState.trackCeil = 0.55;
+  immersiveDirectorState.normalizedEnergy = 0;
+  immersiveDirectorState.flux = 0;
+  immersiveDirectorState.trend = 0;
+  immersiveDirectorState.lastSignal = 0;
+  immersiveDirectorState.beatDensity = 0;
+  immersiveDirectorState.sectionMomentum = 0;
+  immersiveDirectorState.peakForecast = 0;
+  immersiveDirectorState.lastBeatPulse = 0;
+  immersiveDirectorState.fastEnergy = 0;
+  immersiveDirectorState.slowEnergy = 0;
+  immersiveDirectorState.updatedAt = performance.now();
+  document.body.dataset.visualPhase = 'intro';
+}
+function updateImmersiveDirector(dt) {
+  var enabled = fx && fx.immersiveDirector !== false;
+  var guard = !!(fx && fx.gameGuard !== false && desktopRuntimeState && desktopRuntimeState.guardActive);
+  var rawSignal = clamp01(smoothEnergy * 0.50 + smoothBass * 0.27 + smoothMid * 0.13 + smoothTreb * 0.10 + beatPulse * 0.10);
+  var floorRate = rawSignal < immersiveDirectorState.trackFloor ? 1.65 : 0.035;
+  var ceilRate = rawSignal > immersiveDirectorState.trackCeil ? 2.40 : 0.085;
+  immersiveDirectorState.trackFloor += (rawSignal - immersiveDirectorState.trackFloor) * Math.min(1, dt * floorRate);
+  immersiveDirectorState.trackCeil += (rawSignal - immersiveDirectorState.trackCeil) * Math.min(1, dt * ceilRate);
+  immersiveDirectorState.trackFloor = clampRange(immersiveDirectorState.trackFloor, 0.025, 0.42);
+  immersiveDirectorState.trackCeil = clampRange(Math.max(immersiveDirectorState.trackFloor + 0.16, immersiveDirectorState.trackCeil), 0.24, 0.92);
+  var adaptiveRange = Math.max(0.16, immersiveDirectorState.trackCeil - immersiveDirectorState.trackFloor);
+  var normalized = clamp01((rawSignal - immersiveDirectorState.trackFloor + 0.018) / adaptiveRange);
+  var fluxTarget = Math.max(0, normalized - immersiveDirectorState.lastSignal);
+  immersiveDirectorState.lastSignal = normalized;
+  immersiveDirectorState.flux += (fluxTarget - immersiveDirectorState.flux) * Math.min(1, dt * (fluxTarget > immersiveDirectorState.flux ? 9.5 : 2.2));
+  immersiveDirectorState.normalizedEnergy += (normalized - immersiveDirectorState.normalizedEnergy) * Math.min(1, dt * 2.8);
+  var trendTarget = normalized - immersiveDirectorState.normalizedEnergy;
+  immersiveDirectorState.trend += (trendTarget - immersiveDirectorState.trend) * Math.min(1, dt * 0.72);
+  var signal = clamp01(normalized * 0.72 + rawSignal * 0.28 + immersiveDirectorState.flux * 0.16);
+  immersiveDirectorState.fastEnergy += (signal - immersiveDirectorState.fastEnergy) * Math.min(1, dt * 3.8);
+  immersiveDirectorState.slowEnergy += (signal - immersiveDirectorState.slowEnergy) * Math.min(1, dt * 0.38);
+  var surge = immersiveDirectorState.fastEnergy - immersiveDirectorState.slowEnergy;
+  var replicaPlayback = wallpaperReplicaMode && typeof wallpaperReplicaPlaybackSnapshot === 'function' ? wallpaperReplicaPlaybackSnapshot() : null;
+  var duration = replicaPlayback ? replicaPlayback.duration : (audio && isFinite(audio.duration) ? audio.duration : 0);
+  var time = replicaPlayback ? replicaPlayback.time : (audio && isFinite(audio.currentTime) ? audio.currentTime : 0);
+  var progress = duration > 0 ? clamp01(time / duration) : 0;
+  var beatRise = beatPulse > 0.14 && immersiveDirectorState.lastBeatPulse <= 0.14;
+  immersiveDirectorState.lastBeatPulse = beatPulse;
+  if (beatRise) immersiveDirectorState.beatDensity = Math.min(1, immersiveDirectorState.beatDensity + 0.24 + beatPulse * 0.18);
+  immersiveDirectorState.beatDensity *= Math.exp(-dt * 0.48);
+  var momentumTarget = clamp01(
+    immersiveDirectorState.normalizedEnergy * 0.42
+    + Math.max(0, immersiveDirectorState.trend) * 2.8
+    + immersiveDirectorState.flux * 1.25
+    + immersiveDirectorState.beatDensity * 0.34
+  );
+  immersiveDirectorState.sectionMomentum += (momentumTarget - immersiveDirectorState.sectionMomentum) * Math.min(1, dt * (momentumTarget > immersiveDirectorState.sectionMomentum ? 1.55 : 0.42));
+  var forecastTarget = clamp01(
+    immersiveDirectorState.sectionMomentum * 0.56
+    + immersiveDirectorState.beatDensity * 0.30
+    + Math.max(0, surge) * 1.45
+    + (progress > 0.18 && progress < 0.86 ? 0.05 : 0)
+  );
+  immersiveDirectorState.peakForecast += (forecastTarget - immersiveDirectorState.peakForecast) * Math.min(1, dt * (forecastTarget > immersiveDirectorState.peakForecast ? 1.35 : 0.30));
+  var candidate = 'verse';
+  if (!playing || (!wallpaperReplicaMode && (!audio || audio.paused))) candidate = 'idle';
+  else if (time < Math.min(16, Math.max(8, duration * 0.065))) candidate = 'intro';
+  else if (duration > 40 && (duration - time) < Math.min(16, duration * 0.07)) candidate = 'outro';
+  else if (immersiveDirectorState.peakForecast > 0.70 || (immersiveDirectorState.fastEnergy > 0.70 && (smoothBass > 0.32 || beatPulse > 0.24 || immersiveDirectorState.flux > 0.18))) candidate = 'peak';
+  else if (immersiveDirectorState.peakForecast > 0.46 || surge > 0.075 || immersiveDirectorState.trend > 0.042 || beatPulse > 0.16 || (progress > 0.22 && immersiveDirectorState.fastEnergy > 0.48)) candidate = 'lift';
+
+  if (candidate !== immersiveDirectorState.candidate) {
+    immersiveDirectorState.candidate = candidate;
+    immersiveDirectorState.candidateFor = 0;
+  } else {
+    immersiveDirectorState.candidateFor += dt;
+  }
+  var hold = candidate === 'peak' ? 0.34 : (candidate === 'lift' ? 0.72 : 1.24);
+  if (candidate !== immersiveDirectorState.phase && immersiveDirectorState.candidateFor >= hold) {
+    immersiveDirectorState.phase = candidate;
+    immersiveDirectorState.updatedAt = performance.now();
+    document.body.dataset.visualPhase = candidate;
+  }
+
+  var profile = enabled ? (IMMERSIVE_DIRECTOR_PROFILES[immersiveDirectorState.phase] || IMMERSIVE_DIRECTOR_PROFILES.verse) : { particle:1, camera:1, depth:1, bloom:1 };
+  var moodProfile = activeStageMoodProfile();
+  var wallpaperCalm = fx && fx.wallpaperMode ? 0.94 : 1;
+  var targets = {
+    particle: profile.particle * moodProfile.particle * wallpaperCalm,
+    camera: profile.camera * moodProfile.camera * (fx && fx.wallpaperMode ? 0.90 : 1),
+    depth: profile.depth * moodProfile.depth,
+    bloom: profile.bloom * moodProfile.bloom * (fx && fx.wallpaperMode ? 0.92 : 1)
+  };
+  if (guard) targets = { particle:0.48, camera:0.32, depth:0.68, bloom:0.32 };
+  ['particle','camera','depth','bloom'].forEach(function(key){
+    var cur = immersiveDirectorState[key];
+    var target = targets[key];
+    var rate = target > cur ? 1.55 : 0.72;
+    immersiveDirectorState[key] += (target - cur) * Math.min(1, dt * rate);
+  });
+  immersiveDirectorState.guardActive = guard;
+  var driftTime = (uniforms && uniforms.uTime ? uniforms.uTime.value : performance.now() / 1000);
+  var driftStrength = guard ? 0.18 : (0.48 + immersiveDirectorState.depth * 0.34);
+  immersiveDirectorState.worldYaw = Math.sin(driftTime * 0.105) * 0.16 * driftStrength;
+  immersiveDirectorState.worldPitch = Math.sin(driftTime * 0.073 + 1.4) * 0.095 * driftStrength;
+}
 var presetTransition = { active:false, start:-10, duration:0.92, from:0, to:0 };
 var controlsAutoHide = readBooleanPreference(CONTROLS_AUTO_HIDE_STORE_KEY, false);
 var controlsHovering = false;
@@ -3428,7 +3728,11 @@ var desktopRuntimeState = {
   minimized: false,
   visible: true,
   focused: true,
-  fullscreen: false
+  fullscreen: false,
+  wallpaperMode: false,
+  guardActive: false,
+  guardProcess: '',
+  guardAvailable: false
 };
 var renderPowerState = { mode: '', width: 0, height: 0, pixelRatio: 0 };
 var backgroundCacheTrimTimer = 0;
@@ -3441,6 +3745,7 @@ var runtimePerfState = {
   cacheCounts: {}
 };
 function isDeepBackgroundMode() {
+  if (wallpaperReplicaMode || (fx && fx.wallpaperMode)) return false;
   if (isLiveBackgroundKeepMode()) return false;
   return !!(document.hidden || desktopRuntimeState.minimized || desktopRuntimeState.visible === false);
 }
@@ -3454,14 +3759,18 @@ function isBackgroundReleaseMode() {
   return currentPerformanceBackgroundMode() === 'release';
 }
 function isHiddenForBackgroundOptimization() {
-  return !!(document.hidden && !isLiveBackgroundKeepMode());
+  return !!(document.hidden && !wallpaperReplicaMode && !(fx && fx.wallpaperMode) && !isLiveBackgroundKeepMode());
 }
 function isVisibleBackgroundMode() {
-  return false;
+  return isDesktopGameGuardActive();
+}
+function isDesktopGameGuardActive() {
+  return !!(fx && fx.gameGuard !== false && desktopRuntimeState.wallpaperMode && desktopRuntimeState.guardActive);
 }
 function updateRenderPowerClasses() {
   document.body.classList.toggle('render-deep-sleep', isDeepBackgroundMode());
   document.body.classList.toggle('render-background-eco', isVisibleBackgroundMode());
+  document.body.classList.toggle('render-game-guard', isDesktopGameGuardActive());
 }
 function safeObjectKeys(obj) {
   try { return obj ? Object.keys(obj) : []; } catch (e) { return []; }
@@ -3612,7 +3921,12 @@ function collectRuntimePerfSnapshot(now) {
       interactionBoost: (typeof isRenderInteractionActive === 'function') ? isRenderInteractionActive() : false,
       interactionReason: (typeof renderInteractionReason !== 'undefined') ? renderInteractionReason : ''
     } : null,
-    deepSleep: isDeepBackgroundMode()
+    deepSleep: isDeepBackgroundMode(),
+    gameGuard: {
+      active: isDesktopGameGuardActive(),
+      available: desktopRuntimeState.guardAvailable,
+      processName: desktopRuntimeState.guardProcess
+    }
   };
 }
 window.__mineradioPerfSnapshot = collectRuntimePerfSnapshot;
@@ -3676,15 +3990,21 @@ function updateDesktopRuntimeState(state) {
   state = state || {};
   var wasFullscreen = desktopRuntimeState.fullscreen;
   var wasDeep = isDeepBackgroundMode();
+  var wasGuard = isDesktopGameGuardActive();
   desktopRuntimeState.desktop = !!window.desktopWindow;
   desktopRuntimeState.minimized = !!state.isMinimized;
   desktopRuntimeState.visible = state.isVisible !== false;
   desktopRuntimeState.focused = state.isFocused !== false;
   desktopRuntimeState.fullscreen = !!(state.isFullScreen || state.isNativeFullScreen || state.isHtmlFullScreen || state.isWindowFullScreen);
+  desktopRuntimeState.wallpaperMode = !!(state.isWallpaperMode || state.isWallpaperActive || wallpaperReplicaMode);
+  desktopRuntimeState.guardActive = !!(state.desktopGuard && state.desktopGuard.active);
+  desktopRuntimeState.guardProcess = String(state.desktopGuard && state.desktopGuard.processName || '');
+  desktopRuntimeState.guardAvailable = !!(state.desktopGuard && state.desktopGuard.available);
   updateRenderPowerClasses();
   applyRendererPowerMode();
   if (fx && (fx.desktopLyrics || fx.wallpaperMode)) setTimeout(syncDesktopOverlayState, 0);
   if (wasDeep && !isDeepBackgroundMode()) recoverVisualsAfterBackground('desktop-runtime-state');
+  if (wasGuard !== isDesktopGameGuardActive() && typeof renderPerfState !== 'undefined') renderPerfState.lastRenderAt = 0;
   if (desktopRuntimeState.fullscreen !== wasFullscreen) scheduleMainRendererViewportRefresh('desktop-runtime-state');
 }
 function installRenderPowerHooks() {
@@ -3743,6 +4063,7 @@ function renderQualityProfile() {
 function getRenderPixelRatio() {
   var device = window.devicePixelRatio || 1;
   if (isDeepBackgroundMode()) return Math.min(device, 0.30);
+  if (isDesktopGameGuardActive()) return Math.min(device, 0.56);
   var cssPixels = Math.max(1, innerWidth * innerHeight);
   var quality = renderQualityProfile();
   var budgetCap = Math.sqrt(quality.budget / cssPixels);
@@ -3780,6 +4101,137 @@ renderer.domElement.style.width = '100%';
 renderer.domElement.style.height = '100%';
 renderer.domElement.tabIndex = 0;
 document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+// 全屏舞台光场: 由封面配色和音乐能量驱动的宽幅流光, 与粒子主体分层渲染。
+var stageAuraScene = new THREE.Scene();
+var stageAuraCamera = new THREE.Camera();
+var stageAuraUniforms = {
+  uTime: { value: 0 },
+  uBass: { value: 0 },
+  uMid: { value: 0 },
+  uTreble: { value: 0 },
+  uBeat: { value: 0 },
+  uEnergy: { value: 0 },
+  uStrength: { value: 0 },
+  uPreset: { value: 0 },
+  uAspect: { value: Math.max(1, innerWidth) / Math.max(1, innerHeight) },
+  uPrimary: { value: new THREE.Color('#5ac8d8') },
+  uSecondary: { value: new THREE.Color('#7c6ee6') },
+  uAccent: { value: new THREE.Color('#f4c56a') }
+};
+var stageAuraMaterial = new THREE.ShaderMaterial({
+  uniforms: stageAuraUniforms,
+  vertexShader: `
+    varying vec2 vUv;
+    void main(){
+      vUv = uv;
+      gl_Position = vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    precision highp float;
+    varying vec2 vUv;
+    uniform float uTime, uBass, uMid, uTreble, uBeat, uEnergy, uStrength, uPreset, uAspect;
+    uniform vec3 uPrimary, uSecondary, uAccent;
+
+    float auraHash(vec2 p){
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+    float auraNoise(vec2 p){
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(auraHash(i), auraHash(i + vec2(1.0, 0.0)), f.x),
+                 mix(auraHash(i + vec2(0.0, 1.0)), auraHash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+    void main(){
+      vec2 p = vUv * 2.0 - 1.0;
+      p.x *= uAspect;
+      float t = uTime * 0.115;
+      float warp = auraNoise(vec2(p.x * 0.46 + t, p.y * 0.58 - t * 0.38));
+      float waveA = sin(p.x * 1.18 + t * 1.34 + warp * 1.62) * (0.18 + uBass * 0.10);
+      float waveB = cos(p.x * 0.86 - t * 0.82 - warp * 1.18) * (0.22 + uMid * 0.08);
+      float waveC = sin(p.x * 1.66 - t * 0.46 + warp * 0.92) * (0.12 + uTreble * 0.07);
+      float ribbonA = exp(-pow(abs(p.y - waveA), 1.34) * 8.8);
+      float ribbonB = exp(-pow(abs(p.y + 0.15 - waveB), 1.28) * 10.4);
+      float ribbonC = exp(-pow(abs(p.y - 0.24 - waveC), 1.24) * 12.0);
+      float vignette = 1.0 - smoothstep(0.32, 1.72, length(p * vec2(0.64, 1.0)));
+      float textureFlow = 0.78 + auraNoise(p * 2.15 + vec2(t * 0.8, -t * 0.42)) * 0.30;
+      float pulse = 0.82 + uEnergy * 0.44 + uBass * 0.34 + uBeat * 0.52;
+      vec3 color = uPrimary * ribbonA * 0.54
+                 + uSecondary * ribbonB * 0.46
+                 + uAccent * ribbonC * (0.24 + uBeat * 0.16);
+      float mask = (ribbonA * 0.46 + ribbonB * 0.38 + ribbonC * 0.26) * vignette * textureFlow;
+      float alpha = clamp(mask * uStrength * pulse, 0.0, 0.32);
+
+      // Lumen stage: a restrained depth halo, horizon beam and concentric pulse.
+      float lumen = smoothstep(6.45, 6.55, uPreset);
+      vec2 lp = p;
+      float halo = exp(-dot(lp * vec2(0.72, 1.14), lp * vec2(0.72, 1.14)) * 1.72);
+      float horizon = exp(-pow(abs(lp.y + 0.07), 1.22) * (12.0 - uBass * 2.8));
+      float radius = length(lp * vec2(0.72, 1.0));
+      float pulseRadius = 0.42 + uBass * 0.16 + uBeat * 0.09;
+      float pulseRing = exp(-pow((radius - pulseRadius) / (0.085 + uBeat * 0.025), 2.0));
+      float shafts = pow(max(0.0, sin(atan(lp.y, lp.x) * 7.0 + t * 0.34 + warp * 1.8)), 7.0);
+      shafts *= halo * (0.10 + uTreble * 0.34);
+      float fogNoise = auraNoise(lp * 3.2 + vec2(t * 0.24, -t * 0.15));
+      float depthFog = halo * smoothstep(0.28, 0.82, fogNoise) * (0.06 + uMid * 0.13);
+      vec3 lumenColor = uPrimary * halo * (0.28 + uEnergy * 0.22)
+                      + uSecondary * horizon * (0.18 + uMid * 0.18)
+                      + uAccent * pulseRing * (0.10 + uBeat * 0.34)
+                      + mix(uPrimary, vec3(1.0), 0.62) * shafts
+                      + mix(uPrimary, uSecondary, fogNoise) * depthFog;
+      float lumenMask = halo * 0.30 + horizon * 0.21 + pulseRing * (0.08 + uBeat * 0.24) + shafts * 0.13 + depthFog * 0.52;
+      color = mix(color, lumenColor, lumen);
+      alpha = mix(alpha, clamp(lumenMask * uStrength * (0.84 + pulse * 0.26), 0.0, 0.38), lumen);
+      gl_FragColor = vec4(color * (0.58 + pulse * 0.46), alpha);
+    }
+  `,
+  transparent: true,
+  depthTest: false,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+});
+stageAuraScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), stageAuraMaterial));
+renderer.autoClear = false;
+
+function setStageAuraPalette(pal) {
+  pal = pal || {};
+  function applyAuraColor(target, value, fallback) {
+    try { target.set(value || fallback); }
+    catch (e) { target.set(fallback); }
+  }
+  applyAuraColor(stageAuraUniforms.uPrimary.value, pal.primary, '#5ac8d8');
+  applyAuraColor(stageAuraUniforms.uSecondary.value, pal.secondary || pal.glowColor, '#7c6ee6');
+  applyAuraColor(stageAuraUniforms.uAccent.value, pal.highlight, '#f4c56a');
+}
+function updateStageAuraFrame(dt) {
+  if (!stageAuraUniforms) return;
+  stageAuraUniforms.uTime.value = uniforms && uniforms.uTime ? uniforms.uTime.value : performance.now() / 1000;
+  stageAuraUniforms.uBass.value = smoothBass || 0;
+  stageAuraUniforms.uMid.value = smoothMid || 0;
+  stageAuraUniforms.uTreble.value = smoothTreb || 0;
+  stageAuraUniforms.uBeat.value = beatPulse || 0;
+  stageAuraUniforms.uEnergy.value = smoothEnergy || 0;
+  stageAuraUniforms.uPreset.value = fx ? Number(fx.preset) || 0 : 0;
+  stageAuraUniforms.uAspect.value = Math.max(1, innerWidth) / Math.max(1, innerHeight);
+  var enabled = fx && fx.stageAura !== false;
+  var director = fx && fx.immersiveDirector !== false && immersiveDirectorState ? immersiveDirectorState.bloom : 1;
+  var moodAura = activeStageMoodProfile().aura;
+  var lumenStage = !!(fx && Number(fx.preset) === 7);
+  var target = enabled ? (playing ? (lumenStage ? 0.34 : 0.27) : (lumenStage ? 0.14 : 0.10)) * (0.82 + smoothEnergy * 0.34 + beatPulse * 0.24) * director * moodAura : 0;
+  if (fx && fx.wallpaperMode) target *= 0.92;
+  if (isDesktopGameGuardActive()) target *= 0.22;
+  stageAuraUniforms.uStrength.value += (target - stageAuraUniforms.uStrength.value) * Math.min(1, dt * (target > stageAuraUniforms.uStrength.value ? 1.9 : 0.78));
+}
+function renderMineradioScene() {
+  renderer.clear(true, true, true);
+  if (stageAuraUniforms.uStrength.value > 0.002) renderer.render(stageAuraScene, stageAuraCamera);
+  renderer.clearDepth();
+  renderer.render(scene, camera);
+}
 
 // ============================================================
 //  相机系统 v7.1 — 分离 user offset / cinema offset
@@ -4146,7 +4598,8 @@ function updateCinemaDynamics(rawEnergy, rawLow) {
 function cameraDynamicsScale(extra) {
   var isDj = djMode.active;
   var djBoost = isDj ? (1.06 + clamp01(djMode.sectionLow) * 0.16 + clamp01(rtBeat.tempoConfidence) * 0.08) : 1;
-  return clampRange((cinemaDynamics.scale || 0.82) * (cinemaTrackProfile.scale || 1) * (extra == null ? 1 : extra) * djBoost, isDj ? 0.24 : 0.18, isDj ? 1.42 : 1.18);
+  var directorScale = fx && fx.immersiveDirector !== false && immersiveDirectorState ? immersiveDirectorState.camera : 1;
+  return clampRange((cinemaDynamics.scale || 0.82) * (cinemaTrackProfile.scale || 1) * (extra == null ? 1 : extra) * djBoost * directorScale, isDj ? 0.20 : 0.14, isDj ? 1.48 : 1.24);
 }
 
 function cinemaTrackNameHint(song) {
@@ -4285,6 +4738,7 @@ function resetAudioVisualState() {
   cinemaDynamics.lowAvg = 0;
   cinemaDynamics.peak = 0.30;
   cinemaDynamics.scale = 0.82;
+  resetImmersiveDirector();
   if (djMode.active) resetDjModeMeter();
 }
 
@@ -5813,9 +6267,11 @@ var uniforms = {
   uBeat:       { value: 0 },
   uEnergy:     { value: 0 },
   uBurstAmt:   { value: 0 },          // 通用预设切换脉冲 0..1
+  uLumenRelease:{ value: 0 },
   uVinylSpin:  { value: 0 },
   uPreset:     { value: 0 },
   uIntensity:  { value: 0.85 },
+  uDirector:   { value: 1.0 },
   uDepth:      { value: 1.0 },
   uPointScale: { value: 1.0 },
   uSpeed:      { value: 1.0 },
@@ -5831,6 +6287,8 @@ var uniforms = {
   uCoverTex:   { value: coverTex },
   uPrevCoverTex:{ value: prevCoverTex },
   uColorMixT:  { value: 1.0 },        // 0=显示旧封面 → 1=显示新封面
+  uTrackTransition:{ value: 1.0 },
+  uCoverWorld: { value: 0.0 },
   uEdgeTex:    { value: coverEdgeTex },
   uRippleTex:  { value: rippleTex },
   uRippleCount:{ value: 0 },
@@ -5857,12 +6315,12 @@ applyRendererPowerMode();
 //   v7.1: 律动幅度 ×2.5, Tunnel 自旋, 虚空预设, 切歌颜色渐变
 var vs = `
 precision highp float;
-uniform float uTime, uBass, uMid, uTreble, uBeat, uEnergy, uBurstAmt;
-uniform float uPreset, uIntensity, uDepth, uPointScale, uSpeed, uTwist;
+uniform float uTime, uBass, uMid, uTreble, uBeat, uEnergy, uBurstAmt, uLumenRelease;
+uniform float uPreset, uIntensity, uDirector, uDepth, uPointScale, uSpeed, uTwist;
 uniform float uVinylSpin;
 uniform float uColorBoost, uScatter, uCoverRes, uBgFade;
 uniform float uHasCover, uHasDepth, uEdgeEnabled, uAiBoost;
-uniform float uMouseActive, uPixel, uColorMixT, uLoading;
+uniform float uMouseActive, uPixel, uColorMixT, uTrackTransition, uCoverWorld, uLoading;
 uniform sampler2D uCoverTex, uPrevCoverTex, uEdgeTex, uRippleTex;
 uniform int uRippleCount;
 uniform vec2 uMouseXY, uHandXY;
@@ -5873,6 +6331,7 @@ attribute vec2 aUv;
 attribute float aRand;
 varying vec3 vColor;
 varying float vBright, vRipple, vEdgeBoost, vAlpha, vSourceLum;
+varying float vLumenTrail, vTrailAngle;
 
 #define PI 3.14159265359
 
@@ -5980,9 +6439,11 @@ void main(){
   );
   vColor = mix(defaultColor, coverColor, uHasCover);
   vAlpha = 1.0;
+  vLumenTrail = 0.0;
+  vTrailAngle = 0.0;
 
   // 律动强度的真实倍数 (放大 intensity 滑块的影响)
-  float K = uIntensity * 1.6;   // 滑块 1.0 → K=1.6, 滑块 1.6 → K=2.56
+  float K = uIntensity * uDirector * 1.6;   // 用户强度 × 段落导演
 
   // ====================================================
   //  Preset 0: SILK — 丝绸 (xy 平面, z 涟漪)
@@ -6001,9 +6462,12 @@ void main(){
     float bassBreath = snoise(vec3(pos.x*0.35, pos.y*0.35, t*0.4)) * uBass * 0.42 * K;          // 0.14→0.42
 
     // AI 深度: 显著强化 (0.85 → 1.4)
-    float depthZ = (depthVal - 0.5) * uAiBoost * uDepth * 1.40 * uHasDepth;
+    float worldDepth = mix(1.0, 1.72, clamp(uCoverWorld, 0.0, 1.0));
+    float depthZ = (depthVal - 0.5) * uAiBoost * uDepth * 1.40 * worldDepth * uHasDepth;
 
-    pos.z = rippleZ * 1.30 + midDisp + trebleJ + bassBreath + depthZ;
+    vec2 worldSpread = (aUv - 0.5) * (depthVal - 0.5) * uCoverWorld * 0.34;
+    pos.xy += worldSpread;
+    pos.z = rippleZ * 1.30 + midDisp + trebleJ + bassBreath + depthZ + fgMask * uCoverWorld * (0.10 + uEnergy * 0.12);
   }
 
   // ====================================================
@@ -6133,7 +6597,7 @@ void main(){
   //  Layered music-particle wallpaper: aurora ribbons, depth sparks,
   //  and cover-colored audio flow.
   // ====================================================
-  else {
+  else if (uPreset < 6.5) {
     float bassGlow = smoothstep(0.07, 0.78, uBass) * 0.34 + uBeat * 0.014;
     float midGlow = smoothstep(0.07, 0.62, uMid) * 0.42;
     float highGlow = smoothstep(0.04, 0.46, uTreble) * 0.46;
@@ -6205,6 +6669,65 @@ void main(){
   }
 
   // ====================================================
+  //  Preset 7: LUMEN STAGE
+  //  Cover relief in the foreground, sparse depth dust behind it, and
+  //  controlled frequency-band motion instead of continuous screen shake.
+  // ====================================================
+  else {
+    vec2 plane = (aUv - 0.5) * vec2(5.25, 4.55);
+    float radius = length(plane * vec2(0.86, 1.0));
+    float sourceLum = dot(coverColor, vec3(0.299, 0.587, 0.114));
+    float slowField = snoise(vec3(plane.x * 0.48, plane.y * 0.48, t * 0.18));
+    float detailField = snoise(vec3(plane.x * 1.75 + 4.0, plane.y * 1.75 - 3.0, t * 0.42));
+    float bassBreath = (0.08 + fgMask * 0.24) * uBass * K;
+    float midRelief = slowField * (0.035 + uMid * 0.20) * K;
+    float highRelief = detailField * uTreble * 0.065 * K;
+    float depthRelief = (depthVal - 0.5) * uDepth * 1.62 * uHasDepth;
+    float edgeRelief = edgeVal * (0.08 + uTreble * 0.26 + uBeat * 0.08);
+    float ringRadius = 1.12 + uBeat * 0.44;
+    float beatRing = exp(-pow((radius - ringRadius) / (0.16 + uBeat * 0.035), 2.0)) * uBeat;
+    float curvature = -dot(plane * vec2(0.34, 0.40), plane * vec2(0.34, 0.40)) * 0.055;
+    float releaseSeed = hash11(aRand * 1451.0 + aUv.x * 91.0 + aUv.y * 53.0);
+    float releasePick = smoothstep(0.82, 0.985, releaseSeed);
+    float releaseDrive = clamp(uLumenRelease + uBeat * 0.34 + uBurstAmt * 0.24, 0.0, 1.0);
+    vec2 releaseDir = plane / max(0.28, length(plane));
+    float releaseCurl = sin(aRand * 18.0 + t * 0.72) * 0.34;
+
+    vec3 reliefPos = vec3(
+      plane.x * (1.0 + uBass * 0.018),
+      plane.y * (1.0 + uBass * 0.014),
+      curvature + depthRelief + bassBreath + midRelief + highRelief + edgeRelief + beatRing * 0.34
+    );
+    reliefPos.xy += (releaseDir + vec2(-releaseDir.y, releaseDir.x) * releaseCurl) * releasePick * releaseDrive * (0.20 + releaseSeed * 0.82);
+    reliefPos.z += releasePick * releaseDrive * (0.45 + releaseSeed * 2.25);
+    vLumenTrail = releasePick * releaseDrive * (0.38 + uTreble * 0.62);
+    vTrailAngle = atan(releaseDir.y, releaseDir.x) + releaseCurl * 0.42;
+
+    float dustSeed = hash11(aRand * 1049.0 + aUv.x * 37.0 + aUv.y * 73.0);
+    float dustPick = smoothstep(0.925, 0.992, dustSeed);
+    float dustAngle = aRand * PI * 2.0 + t * (0.025 + dustSeed * 0.035);
+    float dustRadius = 3.0 + hash11(aRand * 419.0) * 7.8;
+    vec3 dustPos = vec3(
+      cos(dustAngle) * dustRadius * (1.0 + uBass * 0.025),
+      (hash11(aRand * 613.0) - 0.5) * 7.8 + sin(t * 0.12 + aRand * 9.0) * 0.18,
+      -3.5 - hash11(aRand * 797.0) * 9.0 + sin(dustAngle * 1.7) * 0.5
+    );
+    pos = mix(reliefPos, dustPos, dustPick);
+
+    vec3 reliefColor = mix(vColor, coverColor, uHasCover * 0.78);
+    reliefColor = mix(reliefColor, uTintColor * max(0.22, sourceLum * 1.18), uTintStrength * 0.34);
+    reliefColor = mix(reliefColor, vec3(0.96, 0.985, 1.0), edgeVal * (0.16 + uTreble * 0.34));
+    reliefColor += coverColor * beatRing * 0.16;
+    float twinkle = pow(0.5 + 0.5 * sin(t * (0.72 + dustSeed * 0.8) + aRand * 19.0), 8.0);
+    vec3 dustColor = mix(coverColor, vec3(0.90, 0.96, 1.0), 0.58 + twinkle * 0.24);
+    vColor = mix(reliefColor, dustColor, dustPick);
+    float reliefAlpha = clamp(0.70 + sourceLum * 0.28 + edgeVal * 0.24, 0.54, 1.0);
+    float dustAlpha = (0.12 + twinkle * 0.62 + uTreble * 0.10) * dustPick;
+    vAlpha = mix(reliefAlpha, dustAlpha, dustPick);
+    maxRippleAmp = max(maxRippleAmp, edgeVal * uTreble * 0.18 + beatRing * 0.42 + dustPick * twinkle * 0.16);
+  }
+
+  // ====================================================
   //  鼠标交互 (仅 SILK)
   // ====================================================
   if (uMouseActive > 0.5 && uPreset < 0.5) {
@@ -6251,6 +6774,19 @@ void main(){
     float ta = uTwist * pos.z * 0.6;
     float cs = cos(ta), sn = sin(ta);
     pos.xy = mat2(cs, -sn, sn, cs) * pos.xy;
+  }
+
+  // 切歌时旧封面先解体，再从空间中重组成新封面。
+  float transitionT = clamp(uTrackTransition, 0.0, 1.0);
+  float transitionWave = sin(transitionT * PI);
+  if (transitionWave > 0.001) {
+    vec2 transitionDir = normalize((aUv - 0.5) + vec2(0.0001));
+    float stagger = 0.42 + hash11(aRand * 877.3) * 0.92;
+    float curl = sin(aRand * 19.0 + transitionT * PI * 2.0);
+    pos.xy += transitionDir * transitionWave * stagger * (0.22 + uEnergy * 0.16);
+    pos.xy += vec2(-transitionDir.y, transitionDir.x) * curl * transitionWave * 0.10;
+    pos.z += transitionWave * (0.20 + hash11(aRand * 433.1) * 0.82) * mix(-1.0, 1.0, step(0.5, hash11(aRand * 271.9)));
+    vAlpha *= 1.0 - transitionWave * 0.22;
   }
 
   // 颜色
@@ -6321,6 +6857,7 @@ void main(){
     float ringDrive = uBass * 0.30 + uMid * 0.18 + uTreble * 0.22 + uBeat * 0.30;
     sz = clamp(depthSize * (0.90 + ringDrive * 0.62), 1.05, 3.90);
   }
+  if (uPreset > 6.5) sz *= 1.0 + vLumenTrail * 1.85;
   // 加载态下粒子稍大
   sz = mix(sz, sz * loadingMistSize, uLoading);
   gl_PointSize = sz * uPixel * uPointScale;
@@ -6335,24 +6872,33 @@ uniform sampler2D uDotTex;
 uniform float uAlpha, uPreset, uParticleDim;
 varying vec3 vColor;
 varying float vBright, vRipple, vEdgeBoost, vAlpha, vSourceLum;
+varying float vLumenTrail, vTrailAngle;
 
 void main(){
   vec4 tex = texture2D(uDotTex, gl_PointCoord);
-  if (tex.a < 0.02) discard;
+  vec2 trailUv = gl_PointCoord - vec2(0.5);
+  float trailCs = cos(vTrailAngle), trailSn = sin(vTrailAngle);
+  vec2 trailLocal = mat2(trailCs, trailSn, -trailSn, trailCs) * trailUv;
+  float trailShape = exp(-abs(trailLocal.y) * 18.0) * smoothstep(0.54, -0.44, trailLocal.x) * smoothstep(-0.54, -0.30, trailLocal.x);
+  float particleAlpha = max(tex.a, trailShape * vLumenTrail * 0.72);
+  if (particleAlpha < 0.02) discard;
   vec3 col = vColor * vBright;
   col = mix(col, col * 1.3 + vec3(0.05), vEdgeBoost * 0.35);
   col = mix(col, col * 1.2, vRipple * 0.4);
   float keepBlack = 1.0 - smoothstep(0.025, 0.115, vSourceLum);
   float nonBlack = 1.0 - keepBlack;
   float dotDist = length(gl_PointCoord - vec2(0.5)) * 2.0;
-  float readableRim = smoothstep(0.44, 0.94, dotDist) * (1.0 - smoothstep(0.94, 1.08, dotDist)) * tex.a;
+  float readableRim = smoothstep(0.44, 0.94, dotDist) * (1.0 - smoothstep(0.94, 1.08, dotDist)) * particleAlpha;
   float outLum = dot(col, vec3(0.299, 0.587, 0.114));
   float lightParticle = smoothstep(0.50, 0.82, outLum) * nonBlack;
   float darkParticle = (1.0 - smoothstep(0.20, 0.50, outLum)) * nonBlack;
   col = mix(col, vec3(0.0), readableRim * lightParticle * 0.38);
   col = mix(col, vec3(1.0), readableRim * darkParticle * 0.20);
   col = clamp(col, vec3(0.0), vec3(1.6));
-  gl_FragColor = vec4(col, tex.a * uAlpha * uParticleDim * vAlpha);
+  if (uPreset > 6.5) {
+    col = clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), vec3(0.0), vec3(1.18));
+  }
+  gl_FragColor = vec4(col, particleAlpha * uAlpha * uParticleDim * vAlpha);
 }
 `;
 
@@ -6362,7 +6908,7 @@ var material = new THREE.ShaderMaterial({
 });
 
 var bloomVs = vs
-  .replace('uniform float uMouseActive, uPixel, uColorMixT, uLoading;', 'uniform float uMouseActive, uPixel, uColorMixT, uLoading, uBloomSize;')
+  .replace('uniform float uMouseActive, uPixel, uColorMixT, uTrackTransition, uCoverWorld, uLoading;', 'uniform float uMouseActive, uPixel, uColorMixT, uTrackTransition, uCoverWorld, uLoading, uBloomSize;')
   .replace('gl_PointSize = sz * uPixel * uPointScale;', 'gl_PointSize = sz * uPixel * uPointScale * uBloomSize;');
 var bloomFs = `
 precision highp float;
@@ -6374,14 +6920,20 @@ varying float vBright, vRipple, vEdgeBoost, vAlpha, vSourceLum;
 void main(){
   vec4 tex = texture2D(uDotTex, gl_PointCoord);
   if (tex.a < 0.01) discard;
-  float soft = tex.a * tex.a;
+  float lumen = smoothstep(6.45, 6.55, uPreset);
+  float radial = length(gl_PointCoord - vec2(0.5)) * 2.0;
+  float lumenHalo = exp(-radial * radial * 2.35) * (0.42 + tex.a * 0.58);
+  float soft = mix(tex.a * tex.a, lumenHalo, lumen);
   vec3 col = vColor * (0.55 + vBright * 0.62);
   col = mix(col, col + vec3(0.22, 0.18, 0.10), vEdgeBoost * 0.35);
   col = clamp(col, vec3(0.0), vec3(1.8));
   float pulse = 1.0 + vRipple * 0.65;
   float keepBlack = 1.0 - smoothstep(0.025, 0.115, vSourceLum);
   float bloomKeep = 1.0 - keepBlack * 0.92;
-  gl_FragColor = vec4(col, soft * uAlpha * uBloomStrength * uParticleDim * pulse * 0.55 * vAlpha * bloomKeep);
+  float lumenSelect = smoothstep(0.56, 1.10, vBright + vEdgeBoost * 0.52 + vRipple * 0.28);
+  col = mix(col, clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), vec3(0.0), vec3(1.24)), lumen);
+  float bloomGain = mix(0.55, 0.68, lumen);
+  gl_FragColor = vec4(col, soft * uAlpha * uBloomStrength * uParticleDim * pulse * bloomGain * vAlpha * bloomKeep * mix(1.0, lumenSelect, lumen));
 }
 `;
 var bloomMaterial = new THREE.ShaderMaterial({
@@ -7204,9 +7756,11 @@ function resetFloatColorsToIdle() {
 var stageLyrics = {
   group: null,
   current: null,
+  secondary: null,
   outgoing: [],
   currentIdx: -1,
   currentText: '',
+  secondaryText: '',
   highBloom: 0,
   beatGlow: 0,
   glowFollowX: 0,
@@ -7234,6 +7788,7 @@ var stageLyrics = {
 };
 var lyricSunColor = new THREE.Color(0xffe6a4);
 var lyricSunHotColor = new THREE.Color(0xfff4cc);
+var lyricSecondaryColor = new THREE.Color(0xdce4ee);
 var lyricCameraDir = new THREE.Vector3();
 var lyricCameraRight = new THREE.Vector3();
 var lyricCameraUp = new THREE.Vector3();
@@ -7512,6 +8067,10 @@ function normalizePerformanceQuality(v) {
   var value = String(v || '');
   return /^(eco|balanced|high|ultra)$/.test(value) ? value : fxDefaults.performanceQuality;
 }
+function normalizeStageMood(v) {
+  var value = String(v || '');
+  return /^(calm|immersive|live)$/.test(value) ? value : 'immersive';
+}
 function coverParticleGridForResolution(v) {
   var grid = Math.round(118 * normalizeCoverResolution(v));
   grid = Math.max(88, Math.min(183, grid));
@@ -7531,7 +8090,7 @@ function readSavedLyricLayout() {
   try {
     var savedLayoutRaw = localStorage.getItem(LYRIC_LAYOUT_STORE_KEY);
     var raw = savedLayoutRaw ? (JSON.parse(savedLayoutRaw) || {}) : packagedDefaultLyricLayoutRaw();
-    var savedPreset = clampRange(Number(raw.preset) || 0, 0, 6);
+    var savedPreset = clampRange(Number(raw.preset) || 0, 0, 7);
     if (savedPreset === 3 && raw.visualPresetSchema !== VISUAL_PRESET_SCHEMA) {
       savedPreset = 5;
     }
@@ -7550,6 +8109,7 @@ function readSavedLyricLayout() {
       : shelfDefaultAngleForCameraMode(savedShelfCameraMode);
     return {
       preset: savedPreset,
+      stageMood: normalizeStageMood(raw.stageMood),
       intensity: clampRange(Number(raw.intensity) || fxDefaults.intensity, 0.2, 1.6),
       cinemaShake: clampRange(Number(raw.cinemaShake) || fxDefaults.cinemaShake, 0, 1.8),
       depth: clampRange(Number(raw.depth) || fxDefaults.depth, 0.2, 1.8),
@@ -7581,6 +8141,7 @@ function readSavedLyricLayout() {
       lyricGlow: raw.lyricGlow !== false,
       lyricGlowBeat: raw.lyricGlowBeat !== false,
       lyricGlowParticles: !!raw.lyricGlowParticles,
+      dualLineLyrics: raw.dualLineLyrics !== false,
       cinema: raw.cinema !== false,
       bloom: raw.bloom === true,
       edge: raw.edge === true,
@@ -7608,8 +8169,13 @@ function readSavedLyricLayout() {
       performanceBackground: normalizePerformanceBackgroundMode(raw.performanceBackground, raw.liveBackgroundKeep === true),
       performanceQuality: normalizePerformanceQuality(raw.performanceQuality),
       liveBackgroundKeep: normalizePerformanceBackgroundMode(raw.performanceBackground, raw.liveBackgroundKeep === true) === 'keep',
-      wallpaperMode: false,
+      wallpaperMode: raw.wallpaperMode === true,
       wallpaperOpacity: clampRange(raw.wallpaperOpacity == null ? fxDefaults.wallpaperOpacity : Number(raw.wallpaperOpacity), 0.35, 1),
+      immersiveDirector: raw.immersiveDirector !== false,
+      trackTransition: raw.trackTransition !== false,
+      coverWorld: raw.coverWorld !== false,
+      stageAura: raw.stageAura !== false,
+      gameGuard: raw.gameGuard !== false,
       coverResolution: normalizeCoverResolution(raw.coverResolution),
       shelf: /^(off|side|stage)$/.test(String(raw.shelf || '')) ? raw.shelf : fxDefaults.shelf,
       shelfCameraMode: savedShelfCameraMode,
@@ -7632,14 +8198,16 @@ function readSavedLyricLayout() {
   }
 }
 function saveLyricLayout() {
+  if (wallpaperReplicaMode) return;
   try {
-    var presetForSave = startupVisualPreviewActive && !playing && currentIdx < 0
+    var presetForSave = startupVisualPreviewActive && !playing
       ? playbackVisualPreset
       : clampRange(Number(fx.preset) || 0, 0, presetMeta.length - 1);
     localStorage.setItem(LYRIC_LAYOUT_STORE_KEY, JSON.stringify({
       visualPresetSchema: VISUAL_PRESET_SCHEMA,
       desktopLyricsSchema: 'desktop-lyrics-v3',
       preset: presetForSave,
+      stageMood: normalizeStageMood(fx.stageMood),
       intensity: clampRange(Number(fx.intensity) || fxDefaults.intensity, 0.2, 1.6),
       cinemaShake: clampRange(Number(fx.cinemaShake) || fxDefaults.cinemaShake, 0, 1.8),
       depth: clampRange(Number(fx.depth) || fxDefaults.depth, 0.2, 1.8),
@@ -7671,6 +8239,7 @@ function saveLyricLayout() {
       lyricGlow: !!fx.lyricGlow,
       lyricGlowBeat: !!fx.lyricGlowBeat,
       lyricGlowParticles: !!fx.lyricGlowParticles,
+      dualLineLyrics: fx.dualLineLyrics !== false,
       cinema: !!fx.cinema,
       bloom: !!fx.bloom,
       edge: !!fx.edge,
@@ -7698,8 +8267,13 @@ function saveLyricLayout() {
       performanceBackground: normalizePerformanceBackgroundMode(fx.performanceBackground, fx.liveBackgroundKeep === true),
       performanceQuality: normalizePerformanceQuality(fx.performanceQuality),
       liveBackgroundKeep: normalizePerformanceBackgroundMode(fx.performanceBackground, fx.liveBackgroundKeep === true) === 'keep',
-      wallpaperMode: false,
+      wallpaperMode: !!fx.wallpaperMode,
       wallpaperOpacity: clampRange(fx.wallpaperOpacity == null ? fxDefaults.wallpaperOpacity : Number(fx.wallpaperOpacity), 0.35, 1),
+      immersiveDirector: fx.immersiveDirector !== false,
+      trackTransition: fx.trackTransition !== false,
+      coverWorld: fx.coverWorld !== false,
+      stageAura: fx.stageAura !== false,
+      gameGuard: fx.gameGuard !== false,
       coverResolution: normalizeCoverResolution(fx.coverResolution),
       shelf: /^(off|side|stage)$/.test(String(fx.shelf || '')) ? fx.shelf : fxDefaults.shelf,
       shelfCameraMode: normalizeShelfCameraMode(fx.shelfCameraMode || fxDefaults.shelfCameraMode),
@@ -7718,6 +8292,7 @@ function saveLyricLayout() {
       cam: /^(off|gesture)$/.test(String(fx.cam || '')) ? fx.cam : fxDefaults.cam
     }));
   } catch (e) {}
+  if (fx && fx.wallpaperMode && typeof scheduleWallpaperConfigSync === 'function') scheduleWallpaperConfigSync();
 }
 function normalizeHexColor(value, fallback) {
   var hex = String(value || '').trim();
@@ -8342,6 +8917,7 @@ function effectiveLyricPalette(pal) {
 }
 function setStageLyricPalette(pal) {
   stageLyrics.palette = effectiveLyricPalette(pal);
+  setStageAuraPalette(stageLyrics.palette);
   lyricSunColor.copy(lyricThreeColor(stageLyrics.palette.glowColor || stageLyrics.palette.secondary || stageLyrics.palette.primary, '#ffe6a4', 0.44));
   lyricSunHotColor.copy(lyricThreeColor(stageLyrics.palette.highlight || stageLyrics.palette.primary, '#fff4cc', 0.54));
   applyLyricPaletteToMesh(stageLyrics.current);
@@ -8961,17 +9537,43 @@ function showStageLine(text, redrawOnly) {
   stageLyrics.current = mesh;
 }
 
+function clearStageSecondaryLine() {
+  if (stageLyrics.secondary) disposeLyricMesh(stageLyrics.secondary);
+  stageLyrics.secondary = null;
+  stageLyrics.secondaryText = '';
+}
+
+function showStageSecondaryLine(text, redrawOnly) {
+  text = String(text || '').trim();
+  if (!(fx && Number(fx.preset) === 7 && fx.dualLineLyrics !== false) || !text || text === stageLyrics.currentText) {
+    clearStageSecondaryLine();
+    return;
+  }
+  if (!redrawOnly && stageLyrics.secondary && stageLyrics.secondaryText === text) return;
+  clearStageSecondaryLine();
+  var mesh = buildLyricMesh(text);
+  mesh.userData.role = 'secondary';
+  mesh.userData.age = 0;
+  stageLyrics.group.add(mesh);
+  stageLyrics.secondary = mesh;
+  stageLyrics.secondaryText = text;
+  updateLyricMeshProgress(mesh, 0);
+}
+
 function refreshCurrentLyricStyle() {
   if (!stageLyrics || !stageLyrics.currentText || !stageLyrics.current) return;
   var progress = stageLyrics.current.userData ? (stageLyrics.current.userData.lastLyricProgress || 0) : 0;
+  var secondaryText = stageLyrics.secondaryText;
   showStageLine(stageLyrics.currentText, true);
   updateLyricMeshProgress(stageLyrics.current, progress);
   if (stageLyrics.current && stageLyrics.current.userData) stageLyrics.current.userData.age = 0.48;
+  if (secondaryText) showStageSecondaryLine(secondaryText, true);
 }
 
 function clearStageLyrics() {
   disposeLyricMesh(stageLyrics.current);
   stageLyrics.current = null;
+  clearStageSecondaryLine();
   stageLyrics.currentIdx = -1;
   stageLyrics.currentText = '';
   while (stageLyrics.outgoing.length) disposeLyricMesh(stageLyrics.outgoing.pop());
@@ -8996,10 +9598,12 @@ function updateStageLyrics3D(dt) {
   stageLyrics.beatGlow += (beatGlowRaw - stageLyrics.beatGlow) * (beatGlowRaw > stageLyrics.beatGlow ? 0.32 : 0.10);
   if (!isFinite(stageLyrics.beatGlow)) stageLyrics.beatGlow = 0;
   var skullLyricPreset = !!(fx && fx.preset === SKULL_PRESET_INDEX);
+  var lumenLyricPreset = !!(fx && Number(fx.preset) === 7);
   var solarBloom = lyricGlowStrength > 0 ? (0.18 + glowBreath * 0.16 + musicBloom * 0.90 + stageLyrics.beatGlow * 1.18 + Math.sin(t * 0.37 + 1.2) * 0.035) * glowDrive : 0;
   if (skullLyricPreset && lyricGlowStrength > 0) {
     solarBloom = (0.035 + glowBreath * 0.030 + musicBloom * 0.11 + Math.pow(Math.max(0, stageLyrics.beatGlow), 1.26) * 1.45 + Math.pow(Math.max(0, skullBeatFlash || 0), 1.08) * 1.18) * glowDrive;
   }
+  if (lumenLyricPreset) solarBloom *= 0.78;
   solarBloom = Math.max(0, Math.min(1.45, solarBloom));
   stageLyrics.highBloom += (solarBloom - stageLyrics.highBloom) * (solarBloom > stageLyrics.highBloom ? (skullLyricPreset ? 0.22 : 0.075) : (skullLyricPreset ? 0.070 : 0.050));
   if (!isFinite(stageLyrics.highBloom)) stageLyrics.highBloom = 0;
@@ -9020,6 +9624,11 @@ function updateStageLyrics3D(dt) {
   var layoutZ = clampRange(Number(fx.lyricOffsetZ) || 0, -1.6, 1.6);
   var layoutTiltX = clampRange(Number(fx.lyricTiltX) || 0, -42, 42);
   var layoutTiltY = clampRange(Number(fx.lyricTiltY) || 0, -42, 42);
+  if (lumenLyricPreset) {
+    layoutScale *= 0.84;
+    layoutY = clampRange(layoutY - 0.28, -1.2, 1.35);
+    layoutZ = clampRange(layoutZ + 0.28, -1.6, 1.6);
+  }
   var skullMouthLyrics = !!(camera && fx && fx.preset === SKULL_PRESET_INDEX && skullParticleGroup && skullParticleGroup.visible);
   var shelfDetailOpen = !!(shelfManager && shelfManager.hasOpenContent && shelfManager.hasOpenContent());
   var skullShelfDetailOpen = !!(fx && fx.preset === SKULL_PRESET_INDEX && shelfDetailOpen);
@@ -9136,7 +9745,7 @@ function updateStageLyrics3D(dt) {
   function tickMesh(mesh, isCurrent) {
     if (!mesh) return false;
     mesh.userData.age += dt;
-    var a = Math.min(1, mesh.userData.age / (isCurrent ? 0.52 : 0.38));
+    var a = Math.min(1, mesh.userData.age / (isCurrent ? 0.52 : (lumenLyricPreset ? 0.72 : 0.38)));
     a = a * a * (3 - 2 * a);
     var data = mesh.userData.lyric || {};
     var followMix = isCurrent ? 1.0 : 0.64;
@@ -9181,11 +9790,12 @@ function updateStageLyrics3D(dt) {
         data.glowMat.color.copy(lyricThreeColor(stageLyrics.palette.glowColor || stageLyrics.palette.secondary, '#9cffdf', 0.36)).lerp(lyricSunHotColor, warmth);
       }
       if (data.sparkMat) {
-        var sparkTarget = lyricGlowStrength > 0 && fx.lyricGlowParticles && !shelfDetailOpen ? Math.min(0.42, (0.10 + solar * 0.14 + stageLyrics.beatGlow * 0.10) * Math.min(1.6, glowDrive)) : 0;
+        var sparkCap = lumenLyricPreset ? 0.28 : 0.42;
+        var sparkTarget = lyricGlowStrength > 0 && fx.lyricGlowParticles && !shelfDetailOpen ? Math.min(sparkCap, (0.10 + solar * 0.14 + stageLyrics.beatGlow * 0.10) * Math.min(1.6, glowDrive)) : 0;
         var sparkOpacity = getLyricSparkOpacity(data);
         sparkOpacity += (sparkTarget - sparkOpacity) * (sparkTarget > sparkOpacity ? 0.13 : (shelfDetailOpen ? 0.22 : 0.075));
         setLyricSparkOpacity(data, sparkOpacity);
-        var sparkSizeTarget = fx.lyricGlowParticles && !shelfDetailOpen ? (0.050 + solar * 0.016 + stageLyrics.beatGlow * 0.026 + bass * 0.008) : 0.035;
+        var sparkSizeTarget = fx.lyricGlowParticles && !shelfDetailOpen ? ((lumenLyricPreset ? 0.044 : 0.050) + solar * 0.016 + stageLyrics.beatGlow * (lumenLyricPreset ? 0.018 : 0.026) + bass * 0.008) : 0.035;
         setLyricSparkSize(data, getLyricSparkSize(data) + (sparkSizeTarget - getLyricSparkSize(data)) * 0.12);
         var sparkColor = lyricSunHotColor.clone().lerp(lyricSunColor, 0.22 + solar * 0.18);
         setLyricSparkColor(data, sparkColor);
@@ -9219,10 +9829,17 @@ function updateStageLyrics3D(dt) {
         mesh.rotation.z = Math.sin(t * 0.30 + seed) * 0.010;
       } else {
         mesh.userData.skullMouthMeshLocked = false;
-        mesh.scale.setScalar(0.96 + a * 0.055 + breathe + bass * 0.038 + beatPulse * 0.014);
-        mesh.position.y += ((0.18 + Math.sin(t * 0.55 + seed) * 0.055 + Math.sin(t * 1.35 + seed) * 0.014) - mesh.position.y) * 0.075;
-        mesh.position.z += ((1.48 + Math.cos(t * 0.48 + seed) * 0.080) - mesh.position.z) * 0.080;
-        mesh.rotation.z = Math.sin(t * 0.34 + seed) * 0.018;
+        if (lumenLyricPreset) {
+          mesh.scale.setScalar(0.975 + a * 0.038 + breathe * 0.34 + bass * 0.018 + beatPulse * 0.008);
+          mesh.position.y += ((0.02 + Math.sin(t * 0.42 + seed) * 0.022) - mesh.position.y) * 0.080;
+          mesh.position.z += ((1.34 + Math.cos(t * 0.36 + seed) * 0.035) - mesh.position.z) * 0.085;
+          mesh.rotation.z = Math.sin(t * 0.26 + seed) * 0.006;
+        } else {
+          mesh.scale.setScalar(0.96 + a * 0.055 + breathe + bass * 0.038 + beatPulse * 0.014);
+          mesh.position.y += ((0.18 + Math.sin(t * 0.55 + seed) * 0.055 + Math.sin(t * 1.35 + seed) * 0.014) - mesh.position.y) * 0.075;
+          mesh.position.z += ((1.48 + Math.cos(t * 0.48 + seed) * 0.080) - mesh.position.z) * 0.080;
+          mesh.rotation.z = Math.sin(t * 0.34 + seed) * 0.018;
+        }
       }
       if (data.sparks && data.sparkMat) data.sparks.visible = fx.lyricGlowParticles || getLyricSparkOpacity(data) > 0.015;
       if (data.sparks && data.basePositions) {
@@ -9243,7 +9860,7 @@ function updateStageLyrics3D(dt) {
       }
       return true;
     }
-    opacity = (1 - a) * 0.72 * shelfDetailLyricProfile.outgoing;
+    opacity = (1 - a) * (lumenLyricPreset ? 0.42 : 0.72) * shelfDetailLyricProfile.outgoing;
     if (data.textMat) data.textMat.uniforms.uOpacity.value = opacity;
     if (data.readabilityMat) data.readabilityMat.opacity = opacity * (shelfDetailOpen ? shelfDetailLyricProfile.readability : 0.58);
     if (data.textMat && data.textMat.uniforms.uSolar) data.textMat.uniforms.uSolar.value *= shelfDetailOpen ? 0.72 : 0.86;
@@ -9254,12 +9871,50 @@ function updateStageLyrics3D(dt) {
       setLyricSparkSize(data, 0.046 + (1 - a) * 0.020);
     }
     if (data.sunMat) data.sunMat.opacity = lyricGlowStrength > 0 && !shelfDetailOpen ? opacity * 0.08 * lyricGlowStrength : 0;
-    mesh.position.z -= dt * 0.26;
-    mesh.position.y += dt * 0.08;
-    mesh.scale.setScalar(0.98 - a * 0.06);
+    mesh.position.z -= dt * (lumenLyricPreset ? 0.12 : 0.26);
+    mesh.position.y += dt * (lumenLyricPreset ? 0.035 : 0.08);
+    mesh.scale.setScalar(0.98 - a * (lumenLyricPreset ? 0.035 : 0.06));
     return a < 1;
   }
+  function tickSecondaryMesh(mesh) {
+    if (!mesh) return;
+    if (!lumenLyricPreset) {
+      clearStageSecondaryLine();
+      return;
+    }
+    mesh.userData.age = (mesh.userData.age || 0) + dt;
+    var data = mesh.userData.lyric || {};
+    var enter = clamp01(mesh.userData.age / 0.52);
+    enter = enter * enter * (3 - 2 * enter);
+    var secondaryWidth = Math.max(1.0, Number(data.textWorldW || data.worldW) || 4.2);
+    var fit = clampRange(5.6 / secondaryWidth, 0.58, 1.0);
+    var targetScale = 0.64 * fit;
+    var targetOpacity = 0.46 * enter;
+    if (data.textMat) {
+      if (!data.secondaryColorApplied && data.textMat.uniforms.uBaseColor) {
+        data.textMat.uniforms.uBaseColor.value.lerp(lyricSecondaryColor, 0.62);
+        data.secondaryColorApplied = true;
+      }
+      data.textMat.uniforms.uOpacity.value += (targetOpacity - data.textMat.uniforms.uOpacity.value) * 0.12;
+      if (data.textMat.uniforms.uSolar) data.textMat.uniforms.uSolar.value *= 0.82;
+    }
+    if (data.readabilityMat) data.readabilityMat.opacity += (targetOpacity * 0.52 - data.readabilityMat.opacity) * 0.12;
+    if (data.glowMat) data.glowMat.opacity += (targetOpacity * 0.10 - data.glowMat.opacity) * 0.10;
+    if (data.sparkMat) setLyricSparkOpacity(data, 0);
+    if (data.sparks) data.sparks.visible = false;
+    if (data.sunMat) data.sunMat.opacity = 0;
+    if (data.sun) data.sun.visible = false;
+    mesh.scale.x += (targetScale - mesh.scale.x) * 0.11;
+    mesh.scale.y += (targetScale - mesh.scale.y) * 0.11;
+    mesh.scale.z += (targetScale - mesh.scale.z) * 0.11;
+    mesh.position.x += (0.16 - mesh.position.x) * 0.09;
+    mesh.position.y += ((-0.78 + Math.sin(t * 0.31) * 0.014) - mesh.position.y) * 0.09;
+    mesh.position.z += ((0.76 + Math.cos(t * 0.27) * 0.025) - mesh.position.z) * 0.09;
+    mesh.rotation.x += (-0.035 - mesh.rotation.x) * 0.08;
+    mesh.rotation.z = Math.sin(t * 0.22) * 0.004;
+  }
   tickMesh(stageLyrics.current, true);
+  tickSecondaryMesh(stageLyrics.secondary);
   for (var i = stageLyrics.outgoing.length - 1; i >= 0; i--) {
     if (!tickMesh(stageLyrics.outgoing[i], false)) {
       disposeLyricMesh(stageLyrics.outgoing[i]);
@@ -9297,6 +9952,36 @@ function tickLyricsParticles() {
     if (stageLyrics.current || stageLyrics.currentText || (stageLyrics.outgoing && stageLyrics.outgoing.length)) clearStageLyrics();
     return;
   }
+  if (wallpaperReplicaMode) {
+    var replicaFrame = wallpaperReplicaState.frame || {};
+    var replicaText = String(replicaFrame.text || '').trim();
+    var replicaNextText = String(replicaFrame.nextText || '').trim();
+    if (!replicaFrame.playing || !replicaText) {
+      if (stageLyrics.current) {
+        stageLyrics.current.userData.state = 'out';
+        stageLyrics.current.userData.age = 0;
+        stageLyrics.outgoing.push(stageLyrics.current);
+        stageLyrics.current = null;
+        stageLyrics.currentIdx = -1;
+        stageLyrics.currentText = '';
+      }
+      clearStageSecondaryLine();
+      return;
+    }
+    if (stageLyrics.currentText !== replicaText || !stageLyrics.current) {
+      stageLyrics.currentIdx = -3;
+      showStageLine(replicaText);
+    }
+    showStageSecondaryLine(replicaNextText);
+    if (stageLyrics.current) {
+      var replicaLyricProgress = Number(replicaFrame.progress) || 0;
+      if (replicaFrame.playing && wallpaperReplicaState.lastFrameAt && Number(replicaFrame.progressSpan) > 0) {
+        replicaLyricProgress += wallpaperReplicaFrameAgeMs() / 1000 / Number(replicaFrame.progressSpan);
+      }
+      updateLyricMeshProgress(stageLyrics.current, clampRange(replicaLyricProgress, 0, 1));
+    }
+    return;
+  }
   if (!playing || !audio || !lyricsLines.length) {
     if (stageLyrics.current) {
       stageLyrics.current.userData.state = 'out';
@@ -9306,6 +9991,7 @@ function tickLyricsParticles() {
       stageLyrics.currentIdx = -1;
       stageLyrics.currentText = '';
     }
+    clearStageSecondaryLine();
     return;
   }
   var t = audio.currentTime;
@@ -9323,6 +10009,7 @@ function tickLyricsParticles() {
       stageLyrics.currentIdx = -2;
       showStageLine(introText);
     }
+    showStageSecondaryLine(lyricsLines[0] && lyricsLines[0].text || '');
     if (stageLyrics.current) {
       var firstLine = lyricsLines[0];
       var introEnd = firstLine && firstLine.t > 0 ? firstLine.t : Math.min((audio && audio.duration) || 4.8, 4.8);
@@ -9335,6 +10022,7 @@ function tickLyricsParticles() {
     stageLyrics.currentIdx = newIdx;
     showStageLine(lyricsLines[newIdx].text || '');
   }
+  showStageSecondaryLine(lyricsLines[newIdx + 1] && lyricsLines[newIdx + 1].text || '');
   if (stageLyrics.current) {
     var curLine = lyricsLines[newIdx] || { t:t };
     var nextLine = lyricsLines[newIdx + 1];
@@ -9672,17 +10360,23 @@ function queueAIDepthForCurrentCover(force) {
 
 // 颜色渐变 tween (切歌时旧封面→新封面)
 var colorMixTween = null;
-function startColorMixTween(durationMs) {
+function startColorMixTween(durationMs, particleTransition) {
   if (colorMixTween) cancelAnimationFrame(colorMixTween.raf);
   durationMs = Math.max(1, durationMs || 1);
   var start = performance.now();
   uniforms.uColorMixT.value = 0;
+  uniforms.uTrackTransition.value = particleTransition ? 0 : 1;
   function step(now) {
     var t = Math.min(1, (now - start) / durationMs);
     t = visualEase(t);
     uniforms.uColorMixT.value = t;
+    uniforms.uTrackTransition.value = particleTransition ? t : 1;
+    if (particleTransition) uniforms.uBurstAmt.value = Math.max(uniforms.uBurstAmt.value, Math.sin(t * Math.PI) * 0.18);
     if (t < 1) colorMixTween = { raf: requestAnimationFrame(step) };
-    else colorMixTween = null;
+    else {
+      uniforms.uTrackTransition.value = 1;
+      colorMixTween = null;
+    }
   }
   colorMixTween = { raf: requestAnimationFrame(step) };
 }
@@ -9879,7 +10573,8 @@ function applyCoverCanvas(cv, thumbSrc, opts) {
   var cacheSeed = (opts.coverKey || thumbSrc || '') + '|tex=' + (cv.width || 0) + 'x' + (cv.height || 0);
   var cachedDepth = getCoverDepthCache(cacheSeed);
   // 切歌颜色渐变: 把当前 coverTex 当作 prevCoverTex
-  if (uniforms.uHasCover.value > 0.5 && coverTex.image) {
+  var hadPreviousCover = uniforms.uHasCover.value > 0.5 && !!coverTex.image;
+  if (hadPreviousCover) {
     var prevW = coverTex.image.width || 256;
     var prevH = coverTex.image.height || 256;
     var prevScale = Math.min(1, 256 / Math.max(prevW, prevH, 1));
@@ -9911,7 +10606,9 @@ function applyCoverCanvas(cv, thumbSrc, opts) {
 
   // 启动颜色渐变 (1.4 秒)
   var colorMixMs = opts.colorMixDuration || (fx.preset === 0 ? 520 : 1400);
-  startColorMixTween(opts.fromResolutionChange ? (fx.preset === 0 ? 300 : 520) : colorMixMs);
+  var particleTransition = hadPreviousCover && fx.trackTransition !== false && !opts.fromResolutionChange;
+  if (particleTransition) colorMixMs = Math.max(colorMixMs, fx.wallpaperMode ? 1280 : 880);
+  startColorMixTween(opts.fromResolutionChange ? (fx.preset === 0 ? 300 : 520) : colorMixMs, particleTransition);
 
   function refreshCoverDependentColors() {
     if (token !== coverProcessToken || !coverApplyStillCurrent(opts)) return;
@@ -13886,6 +14583,7 @@ function isPlaylistPanelVisibleForRender() {
 }
 function safeRenderQueuePanel(reason, opts) {
   opts = opts || {};
+  savePlayQueueState();
   if (!isPlaylistPanelVisibleForRender() && opts.deferWhenHidden !== false) {
     queuePanelDirty = true;
     return true;
@@ -15517,9 +16215,6 @@ function renderHomeTiles() {
     tiles.push({ kind: 'profile', title: summary.topArtist.name, sub: '常听歌手 · ' + summary.topArtist.plays + ' 次', query: summary.topArtist.name });
   }
   if (!loggedOutHome) {
-    homeDiscoverState.songs.slice(0, Math.max(0, 4 - tiles.length)).forEach(function(song, i){
-      tiles.push({ kind: 'song', index: i, song: song, title: song.name || '今日歌曲', sub: song.artist || songSourceLabel(song) });
-    });
     homeDiscoverState.playlists.slice(0, Math.max(0, 5 - tiles.length)).forEach(function(pl, i){
       tiles.push({ kind: 'playlist', index: i, title: pl.name || '推荐歌单', sub: (pl.trackCount ? pl.trackCount + ' 首' : 'Playlist') + (pl.playCount ? ' · ' + compactHomeCount(pl.playCount) + ' 播放' : ''), cover: pl.cover });
     });
@@ -15583,8 +16278,7 @@ function renderHomeDiscover() {
     weatherMeta.innerHTML = meta.map(function(text){ return '<span class="home-weather-pill">' + escHtml(text) + '</span>'; }).join('');
   }
   var daily = homeDiscoverState.songs[0] || null;
-  var cardSongB = homeDiscoverState.songs[1] || null;
-  var cardSongC = homeDiscoverState.songs[2] || null;
+  var privateSong = homeDiscoverState.privateSongs[0] || null;
   var playlistItem = homeDiscoverState.playlists[0] || null;
   var podcastItem = homeDiscoverState.podcasts[0] || null;
   var summary = homeListenSummary();
@@ -15611,10 +16305,10 @@ function renderHomeDiscover() {
   if (loggedOutHome) {
     if (dailyTitle) dailyTitle.textContent = '每日推荐';
     if (dailySub) dailySub.textContent = '登录后同步你的今日歌曲';
-    if (privateTitle) privateTitle.textContent = '推荐歌曲';
-    if (privateSub) privateSub.textContent = '登录后同步更多歌曲';
-    if (libTitle) libTitle.textContent = '更多歌曲';
-    if (libSub) libSub.textContent = '播放后会继续补全推荐';
+    if (privateTitle) privateTitle.textContent = '私人漫游';
+    if (privateSub) privateSub.textContent = '登录后开启你的无限漫游';
+    if (libTitle) libTitle.textContent = '推荐歌单';
+    if (libSub) libSub.textContent = '登录后同步完整推荐歌单';
     setHomeArt('home-weather-art', '', 280);
     setHomeArt('home-daily-art', '', 280);
     setHomeArt('home-private-art', '', 280);
@@ -15622,18 +16316,18 @@ function renderHomeDiscover() {
     setHomeArt('home-profile-art', summary.topSong && summary.topSong.cover || summary.recent && summary.recent.cover, 280);
     setHomeArt('home-library-art', '', 280);
   } else {
-    if (dailyTitle) dailyTitle.textContent = daily ? daily.name : '每日推荐';
-    if (dailySub) dailySub.textContent = daily ? ((daily.artist || songSourceLabel(daily) || '今日歌曲') + ' · 点击播放今日队列') : '同步你的今日歌曲';
-    if (privateTitle) privateTitle.textContent = cardSongB ? cardSongB.name : '私人雷达';
-    if (privateSub) privateSub.textContent = cardSongB ? (cardSongB.artist || songSourceLabel(cardSongB) || '推荐歌曲') : (homeDiscoverState.songs.length + ' 首 · 根据今日推荐与常听偏好');
-    if (libTitle) libTitle.textContent = cardSongC ? cardSongC.name : (summary.topArtist ? summary.topArtist.name : '更多歌曲');
-    if (libSub) libSub.textContent = cardSongC ? (cardSongC.artist || songSourceLabel(cardSongC) || '推荐歌曲') : (summary.topArtist ? ('歌手偏好 · ' + summary.topArtist.plays + ' 次') : '播放几首后生成你的偏好');
+    if (dailyTitle) dailyTitle.textContent = '每日推荐';
+    if (dailySub) dailySub.textContent = homeDiscoverState.songs.length ? (homeDiscoverState.songs.length + ' 首 · 点击查看今日歌单') : '正在同步你的今日歌曲';
+    if (privateTitle) privateTitle.textContent = '私人漫游';
+    if (privateSub) privateSub.textContent = privateSong ? ('从《' + (privateSong.name || '今日推荐') + '》开启无限漫游') : '根据你的喜好持续推荐';
+    if (libTitle) libTitle.textContent = playlistItem ? (playlistItem.name || '推荐歌单') : '推荐歌单';
+    if (libSub) libSub.textContent = playlistItem ? (((playlistItem.trackCount || 0) ? playlistItem.trackCount + ' 首 · ' : '') + (playlistItem.creator || '网易云音乐')) : '为你挑选的完整歌单';
     setHomeArt('home-weather-art', (userPlaylists[0] && userPlaylists[0].cover) || (playlistItem && playlistItem.cover) || daily && daily.cover, 280);
     setHomeArt('home-daily-art', daily && daily.cover, 280);
-    setHomeArt('home-private-art', cardSongB && cardSongB.cover || daily && daily.cover || summary.recent && summary.recent.cover || playlistItem && playlistItem.cover, 280);
+    setHomeArt('home-private-art', privateSong && privateSong.cover || daily && daily.cover || summary.recent && summary.recent.cover || playlistItem && playlistItem.cover, 280);
     setHomeArt('home-continue-art', summary.recent && summary.recent.cover || playlistItem && playlistItem.cover, 280);
     setHomeArt('home-profile-art', summary.topSong && summary.topSong.cover || podcastItem && podcastItem.cover, 280);
-    setHomeArt('home-library-art', cardSongC && cardSongC.cover || summary.topSong && summary.topSong.cover || summary.recent && summary.recent.cover || podcastItem && podcastItem.cover, 280);
+    setHomeArt('home-library-art', playlistItem && playlistItem.cover || summary.topSong && summary.topSong.cover || summary.recent && summary.recent.cover || podcastItem && podcastItem.cover, 280);
   }
   renderHomeTiles();
 }
@@ -15650,6 +16344,7 @@ async function loadHomeDiscover(force) {
     homeDiscoverState.loggedIn = !!(data && data.loggedIn);
     homeDiscoverState.mode = data && data.mode || (homeDiscoverState.loggedIn ? 'member' : 'starter');
     homeDiscoverState.songs = homeDiscoverState.loggedIn ? (data && data.dailySongs || []).map(cloneSong) : [];
+    homeDiscoverState.privateSongs = homeDiscoverState.loggedIn ? (data && data.privateSongs || []).map(cloneSong) : [];
     homeDiscoverState.playlists = homeDiscoverState.loggedIn ? (data && data.playlists || []) : [];
     homeDiscoverState.podcasts = homeDiscoverState.loggedIn ? (data && data.podcasts || []) : [];
     homeDiscoverState.updatedAt = Number(data && data.updatedAt) || Date.now();
@@ -15977,6 +16672,7 @@ function updateEmptyHomeVisibility(opts) {
       homeDiscoverState.loggedIn = false;
       homeDiscoverState.mode = 'starter';
       homeDiscoverState.songs = [];
+      homeDiscoverState.privateSongs = [];
       homeDiscoverState.playlists = [];
       homeDiscoverState.podcasts = [];
       renderHomeDiscover();
@@ -16027,11 +16723,73 @@ async function waitForHomeDiscoverIdle(timeout) {
     await new Promise(function(resolve){ setTimeout(resolve, 80); });
   }
 }
+function homeRecommendationPlaylists() {
+  if (!homeDiscoverState.loggedIn) return [];
+  var dailySongs = homeDiscoverState.songs || [];
+  var privateSongs = homeDiscoverState.privateSongs || [];
+  return [
+    {
+      id: 'daily', provider: 'home', source: 'netease', virtualType: 'daily',
+      name: '每日推荐', cover: dailySongs[0] && dailySongs[0].cover || '',
+      trackCount: dailySongs.length, creator: '网易云音乐 · 每日更新'
+    },
+    {
+      id: 'private-roam', provider: 'home', source: 'netease', virtualType: 'private-roam',
+      name: '私人漫游', cover: privateSongs[0] && privateSongs[0].cover || '',
+      trackCount: privateSongs.length, creator: '网易云音乐 · 持续推荐'
+    }
+  ];
+}
+function homeRecommendationById(id) {
+  return homeRecommendationPlaylists().find(function(item){ return item.id === id; }) || null;
+}
+function privateRoamContext() {
+  return { type: 'private-roam', provider: 'netease', title: '私人漫游' };
+}
+function dailyRecommendationContext() {
+  return { type: 'daily-recommend', provider: 'netease', title: '每日推荐' };
+}
+async function loadPrivateRoamBatch(force) {
+  if (!force && homeDiscoverState.privateSongs.length) return homeDiscoverState.privateSongs;
+  if (privateRoamLoadPromise) return privateRoamLoadPromise;
+  privateRoamLoadPromise = apiJson('/api/discover/private-fm?t=' + Date.now()).then(function(data){
+    var songs = data && data.loggedIn ? (data.songs || []).map(cloneSong) : [];
+    if (songs.length) {
+      homeDiscoverState.privateSongs = songs;
+      homeDiscoverState.updatedAt = Number(data.updatedAt) || Date.now();
+      renderHomeDiscover();
+    }
+    return songs;
+  }).finally(function(){
+    privateRoamLoadPromise = null;
+  });
+  return privateRoamLoadPromise;
+}
+async function openHomeRecommendation(kind) {
+  kind = kind === 'private-roam' ? 'private-roam' : 'daily';
+  if (!loginStatus.loggedIn && !homeDiscoverState.loggedIn) {
+    showLoginModal({ source: kind === 'daily' ? 'home-daily' : 'home-private' });
+    return;
+  }
+  await waitForHomeDiscoverIdle();
+  if (!homeDiscoverState.loaded) await loadHomeDiscover(true);
+  if (kind === 'private-roam' && !homeDiscoverState.privateSongs.length) {
+    try { await loadPrivateRoamBatch(true); }
+    catch (e) { console.warn('[PrivateRoamOpen]', e); }
+  }
+  var item = homeRecommendationById(kind);
+  if (!item || !item.trackCount) {
+    showToast(kind === 'daily' ? '每日推荐暂时为空' : '私人漫游暂时不可用');
+    return;
+  }
+  openPlaylistPanelTab('playlists', true);
+  openPlaylistPanelDetail('home', kind, item.name);
+}
 async function playHomeDaily() {
   homeForcedOpen = false;
   homeSuppressed = false;
   setHomeControlsLocked(false);
-  if (!hasAnyPlatformLogin() && !homeDiscoverState.loggedIn) {
+  if (!loginStatus.loggedIn && !homeDiscoverState.loggedIn) {
     showLoginModal({ source: 'home-daily' });
     return;
   }
@@ -16043,40 +16801,83 @@ async function playHomeDaily() {
     runHomeSearch('每日推荐');
     return;
   }
-  playQueue = homeDiscoverState.songs.map(cloneSong);
+  activeRadioContext = dailyRecommendationContext();
+  playQueue = homeDiscoverState.songs.map(function(song){
+    var cloned = cloneSong(song);
+    cloned.radioContext = activeRadioContext;
+    return cloned;
+  });
   currentIdx = 0;
   safeRenderQueuePanel('home-daily');
+  openPlaylistPanelTab('queue', true);
   safeShelfRebuild('home-daily', true);
   forcePlaybackControlsInteractive();
-  playQueueAt(0).catch(function(e){ console.warn('[HomeDailyPlay]', e); });
+  playQueueAt(0, { context: activeRadioContext }).catch(function(e){ console.warn('[HomeDailyPlay]', e); });
 }
 async function playHomePrivateRadio() {
   homeForcedOpen = false;
   homeSuppressed = false;
   setHomeControlsLocked(false);
-  if (!hasAnyPlatformLogin() && !homeDiscoverState.loggedIn) {
+  if (!loginStatus.loggedIn && !homeDiscoverState.loggedIn) {
     showLoginModal({ source: 'home-private' });
     return;
   }
   await waitForHomeDiscoverIdle();
-  if (!homeDiscoverState.loaded || ((!homeDiscoverState.playlists.length && !homeDiscoverState.songs.length) && !homeDiscoverState.loading)) {
+  if (!homeDiscoverState.loaded) {
     await loadHomeDiscover(true);
   }
-  if (homeDiscoverState.songs.length) {
-    playQueue = homeDiscoverState.songs.map(cloneSong);
+  if (!homeDiscoverState.privateSongs.length) {
+    try { await loadPrivateRoamBatch(true); }
+    catch (e) { console.warn('[PrivateRoamLoad]', e); }
+  }
+  if (homeDiscoverState.privateSongs.length) {
+    activeRadioContext = privateRoamContext();
+    playQueue = homeDiscoverState.privateSongs.map(function(song){
+      var cloned = cloneSong(song);
+      cloned.radioContext = activeRadioContext;
+      return cloned;
+    });
     currentIdx = 0;
     safeRenderQueuePanel('home-private-radio');
+    openPlaylistPanelTab('queue', true);
     safeShelfRebuild('home-private-radio', true);
     forcePlaybackControlsInteractive();
-    playQueueAt(0).catch(function(e){ console.warn('[HomePrivatePlay]', e); });
+    playQueueAt(0, { context: activeRadioContext }).catch(function(e){ console.warn('[HomePrivatePlay]', e); });
     return;
   }
-  var item = homeDiscoverState.playlists[0];
-  if (item && item.id) {
-    await loadPlaylistIntoQueueById(item.id, true, item.name || '私人雷达');
-    return;
+  showToast('私人漫游暂时不可用');
+}
+async function appendPrivateRoamQueue() {
+  if (!activeRadioContext || activeRadioContext.type !== 'private-roam') return 0;
+  if (privateRoamAppendPromise) return privateRoamAppendPromise;
+  privateRoamAppendPromise = (async function(){
+    var seen = new Set(playQueue.map(function(song){ return queueItemKey(song); }));
+    var songs = await loadPrivateRoamBatch(true);
+    var additions = (songs || []).filter(function(song){
+      var key = queueItemKey(song);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).map(function(song){
+      var cloned = cloneSong(song);
+      cloned.radioContext = activeRadioContext;
+      return cloned;
+    });
+    if (additions.length) {
+      Array.prototype.push.apply(playQueue, additions);
+      safeRenderQueuePanel('private-roam-append');
+      safeShelfRebuild('private-roam-append', true);
+    }
+    return additions.length;
+  })();
+  try {
+    return await privateRoamAppendPromise;
+  } catch (e) {
+    console.warn('[PrivateRoamAppend]', e);
+    return 0;
+  } finally {
+    privateRoamAppendPromise = null;
   }
-  openHomeLibrary();
 }
 function playHomeSong(index) {
   homeForcedOpen = false;
@@ -17072,7 +17873,7 @@ function renderCollectModal() {
     list.innerHTML = '<div class="collect-empty">登录后显示你的歌单</div>';
     return;
   }
-  if (!userPlaylists.length) {
+  if (!userPlaylists.length && !(homeDiscoverState && homeDiscoverState.playlists && homeDiscoverState.playlists.length)) {
     list.innerHTML = miniQueueSkeleton();
     return;
   }
@@ -18706,9 +19507,19 @@ function nextTrack() {
   if (!playQueue.length) return;
   playToggleBusy = false;
   forcePlaybackControlsInteractive();
+  var privateRoam = !!(activeRadioContext && activeRadioContext.type === 'private-roam');
+  if (privateRoam && playMode !== 'shuffle' && currentIdx >= playQueue.length - 1) {
+    var previousLength = playQueue.length;
+    Promise.resolve(appendPrivateRoamQueue()).then(function(added){
+      currentIdx = added > 0 ? previousLength : 0;
+      return playQueueAt(currentIdx, { context: activeRadioContext });
+    }).finally(forcePlaybackControlsInteractive);
+    return;
+  }
   if (playMode === 'shuffle') currentIdx = Math.floor(Math.random() * playQueue.length);
   else currentIdx = (currentIdx + 1) % playQueue.length;
-  Promise.resolve(playQueueAt(currentIdx)).finally(forcePlaybackControlsInteractive);
+  if (privateRoam && playMode !== 'shuffle' && currentIdx >= playQueue.length - 2) appendPrivateRoamQueue();
+  Promise.resolve(playQueueAt(currentIdx, privateRoam ? { context: activeRadioContext } : {})).finally(forcePlaybackControlsInteractive);
 }
 function prevTrack() {
   if (!playQueue.length) return;
@@ -19460,7 +20271,8 @@ async function refreshUserPlaylists(force) {
 }
 var playlistPanelDetailState = { key: '', loading: false, playlist: null, tracks: [], token: 0, renderLimit: PLAYLIST_DETAIL_INITIAL_RENDER };
 function playlistPanelKey(provider, id) {
-  return (provider === 'qq' ? 'qq' : 'netease') + ':' + String(id || '');
+  var normalized = provider === 'qq' ? 'qq' : (provider === 'home' ? 'home' : 'netease');
+  return normalized + ':' + String(id || '');
 }
 function playlistPanelProviderId(provider, id) {
   return provider === 'qq' ? ('qq:' + id) : id;
@@ -19530,9 +20342,12 @@ function scrollPlaylistPanelDetailIntoView(key) {
 }
 async function openPlaylistPanelDetail(provider, pid, title) {
   if (!pid) return;
-  provider = provider === 'qq' ? 'qq' : 'netease';
+  provider = provider === 'qq' ? 'qq' : (provider === 'home' ? 'home' : 'netease');
   var key = playlistPanelKey(provider, pid);
-  var pl = userPlaylists.find(function(item){ return playlistPanelKey(item.provider === 'qq' ? 'qq' : 'netease', item.id) === key; }) || { id: pid, provider: provider, name: title || '歌单详情' };
+  var pl = provider === 'home'
+    ? homeRecommendationById(pid)
+    : userPlaylists.find(function(item){ return playlistPanelKey(item.provider === 'qq' ? 'qq' : 'netease', item.id) === key; });
+  pl = pl || { id: pid, provider: provider, name: title || '歌单详情' };
   if (playlistPanelDetailState.key === key && !playlistPanelDetailState.loading && playlistPanelDetailState.tracks.length) {
     playlistPanelDetailState.key = '';
     playlistPanelDetailState.tracks = [];
@@ -19542,6 +20357,20 @@ async function openPlaylistPanelDetail(provider, pid, title) {
     return;
   }
   var token = ++playlistPanelDetailState.token;
+  if (provider === 'home') {
+    var virtualTracks = pid === 'private-roam' ? homeDiscoverState.privateSongs : homeDiscoverState.songs;
+    playlistPanelDetailState = {
+      key: key,
+      loading: false,
+      playlist: pl,
+      tracks: (virtualTracks || []).map(cloneSong),
+      token: token,
+      renderLimit: Math.min((virtualTracks || []).length, PLAYLIST_DETAIL_INITIAL_RENDER)
+    };
+    renderPlaylistPanelDetailState();
+    scrollPlaylistPanelDetailIntoView(key);
+    return;
+  }
   playlistPanelDetailState = { key: key, loading: true, playlist: pl, tracks: [], token: token, renderLimit: PLAYLIST_DETAIL_INITIAL_RENDER };
   renderPlaylistPanelDetailState();
   scrollPlaylistPanelDetailIntoView(key);
@@ -19568,20 +20397,31 @@ function playPlaylistPanelDetail() {
   var st = playlistPanelDetailState;
   if (!st || !st.key) return;
   var parts = st.key.split(':');
-  var provider = parts[0] === 'qq' ? 'qq' : 'netease';
+  var provider = parts[0] === 'qq' ? 'qq' : (parts[0] === 'home' ? 'home' : 'netease');
   var pid = parts.slice(1).join(':');
+  if (provider === 'home') {
+    if (pid === 'private-roam') return playHomePrivateRadio();
+    return playHomeDaily();
+  }
   loadPlaylistIntoQueueById(playlistPanelProviderId(provider, pid), true, st.playlist && st.playlist.name || '');
 }
 function playPlaylistPanelDetailTrack(index) {
   var tracks = playlistPanelDetailState.tracks || [];
   if (!tracks[index]) return;
-  playQueue = tracks.map(cloneSong);
+  var isPrivateRoam = playlistPanelDetailState.key === 'home:private-roam';
+  var isDaily = playlistPanelDetailState.key === 'home:daily';
+  activeRadioContext = isPrivateRoam ? privateRoamContext() : (isDaily ? dailyRecommendationContext() : null);
+  playQueue = tracks.map(function(song){
+    var cloned = cloneSong(song);
+    if (activeRadioContext) cloned.radioContext = activeRadioContext;
+    return cloned;
+  });
   currentIdx = index;
   safeRenderQueuePanel('playlist-panel-detail');
   safeSwitchPlaylistTab('queue', 'playlist-panel-detail');
   safeShelfRebuild('playlist-panel-detail', true);
   forcePlaybackControlsInteractive();
-  playQueueAt(index).catch(function(e){ console.warn('[PlaylistPanelDetailPlay]', e); });
+  playQueueAt(index, activeRadioContext ? { context: activeRadioContext } : {}).catch(function(e){ console.warn('[PlaylistPanelDetailPlay]', e); });
 }
 function openPlaylistPanelDetailArtist(index) {
   var song = playlistPanelDetailState.tracks && playlistPanelDetailState.tracks[index];
@@ -19613,8 +20453,8 @@ function resetPlaylistPanelRenderLimit() {
   playlistPanelRenderLimit = PLAYLIST_PANEL_BATCH_SIZE;
 }
 function growPlaylistPanelRenderLimit() {
-  if (!userPlaylists.length) return;
-  var next = Math.min(userPlaylists.length, (playlistPanelRenderLimit || PLAYLIST_PANEL_BATCH_SIZE) + PLAYLIST_PANEL_BATCH_SIZE);
+  if (!playlistPanelRenderTotal) return;
+  var next = Math.min(playlistPanelRenderTotal, (playlistPanelRenderLimit || PLAYLIST_PANEL_BATCH_SIZE) + PLAYLIST_PANEL_BATCH_SIZE);
   if (next <= playlistPanelRenderLimit) return;
   playlistPanelRenderLimit = next;
   renderUserPlaylistsList({ animate: true });
@@ -19625,7 +20465,7 @@ function bindPlaylistPanelLazyRender() {
   playlistPanelLazyBound = true;
   panel.addEventListener('scroll', function(){
     maybeGrowPlaylistPanelDetailRenderLimit();
-    if (queueViewTab !== 'playlists' || playlistPanelRenderLimit >= userPlaylists.length) return;
+    if (queueViewTab !== 'playlists' || playlistPanelRenderLimit >= playlistPanelRenderTotal) return;
     if (panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 180) growPlaylistPanelRenderLimit();
   }, { passive: true });
 }
@@ -19633,28 +20473,42 @@ function renderUserPlaylistsList(opts) {
   opts = opts || {};
   var $pl = document.getElementById('pl-list');
   var seq = ++playlistRenderSeq;
-  if (!userPlaylists.length) {
+  var homeRecommendations = homeRecommendationPlaylists();
+  var recommendedSeen = new Set(userPlaylists.map(function(pl){ return String(pl.provider || 'netease') + ':' + String(pl.id || ''); }));
+  var recommendedPlaylists = ((homeDiscoverState && homeDiscoverState.playlists) || []).map(function(pl){
+    return Object.assign({}, pl, { provider: 'netease', source: 'netease', creator: pl.creator || '推荐歌单' });
+  }).filter(function(pl){
+    var key = String(pl.provider || 'netease') + ':' + String(pl.id || '');
+    if (!pl.id || recommendedSeen.has(key)) return false;
+    recommendedSeen.add(key);
+    return true;
+  });
+  if (!userPlaylists.length && !homeRecommendations.length && !recommendedPlaylists.length) {
     $pl.innerHTML = '<div style="text-align:center;padding:24px 0;color:rgba(255,255,255,.32);font-size:11.5px">未找到歌单</div>';
     return;
   }
   function playlistCardHtml(pl) {
-    var provider = pl.provider === 'qq' ? 'qq' : 'netease';
-    var providerLabel = provider === 'qq' ? 'QQ' : 'NE';
+    var provider = pl.provider === 'qq' ? 'qq' : (pl.provider === 'home' ? 'home' : 'netease');
+    var providerLabel = provider === 'qq' ? 'QQ' : (provider === 'home' ? '专属' : 'NE');
+    var providerBadgeClass = provider === 'home' ? 'netease' : provider;
     var thumb = pl.cover ? (provider === 'qq' ? pl.cover : (pl.cover + '?param=88y88')) : '';
     var imgTag = thumb ? '<img src="' + thumb + '" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=0.2">' : '<div style="width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,.06);flex-shrink:0"></div>';
     var key = playlistPanelKey(provider, pl.id);
     var expanded = playlistPanelDetailState.key === key ? ' expanded' : '';
     return '<div class="pl-card' + expanded + '" data-playlist-provider="' + provider + '" data-playlist-id="' + escHtml(String(pl.id || '')) + '" data-playlist-title="' + escHtml(pl.name || '') + '">' +
       imgTag +
-      '<div style="flex:1;min-width:0"><div class="pl-name">' + escHtml(pl.name) + '<span class="tag-source ' + provider + '" style="margin-left:6px;vertical-align:1px">' + providerLabel + '</span></div><div class="pl-sub">' + pl.trackCount + ' 首 · ' + escHtml(pl.creator || '') + '</div></div>' +
+      '<div style="flex:1;min-width:0"><div class="pl-name">' + escHtml(pl.name) + '<span class="tag-source ' + providerBadgeClass + '" style="margin-left:6px;vertical-align:1px">' + providerLabel + '</span></div><div class="pl-sub">' + pl.trackCount + ' 首 · ' + escHtml(pl.creator || '') + '</div></div>' +
     '</div>' + playlistPanelDetailHtml(pl, provider);
   }
   var groups = [
+    { key:'home', label:'专属推荐', items:homeRecommendations },
+    { key:'recommended', label:'推荐歌单', items:recommendedPlaylists },
     { key:'netease', label:'网易云歌单', items:userPlaylists.filter(function(pl){ return pl.provider !== 'qq'; }) },
     { key:'qq', label:'QQ 音乐歌单', items:userPlaylists.filter(function(pl){ return pl.provider === 'qq'; }) }
   ];
   if (opts.reset) resetPlaylistPanelRenderLimit();
-  playlistPanelRenderLimit = Math.max(PLAYLIST_PANEL_BATCH_SIZE, Math.min(userPlaylists.length, playlistPanelRenderLimit || PLAYLIST_PANEL_BATCH_SIZE));
+  playlistPanelRenderTotal = userPlaylists.length + recommendedPlaylists.length + homeRecommendations.length;
+  playlistPanelRenderLimit = Math.max(PLAYLIST_PANEL_BATCH_SIZE, Math.min(playlistPanelRenderTotal, playlistPanelRenderLimit || PLAYLIST_PANEL_BATCH_SIZE));
   var renderedCount = 0;
   function visibleGroupItems(items) {
     var room = playlistPanelRenderLimit - renderedCount;
@@ -19668,8 +20522,8 @@ function renderUserPlaylistsList(opts) {
     if (!items.length) return '';
     return '<div class="pl-section-label">' + group.label + '</div>' + items.map(playlistCardHtml).join('');
   }).join('') || '<div style="text-align:center;padding:24px 0;color:rgba(255,255,255,.32);font-size:11.5px">未找到歌单</div>';
-  if (userPlaylists.length > renderedCount) {
-    $pl.insertAdjacentHTML('beforeend', '<button type="button" class="fx-mini-btn ghost pl-load-more" data-pl-load-more="1">加载更多 ' + renderedCount + '/' + userPlaylists.length + '</button>');
+  if (playlistPanelRenderTotal > renderedCount) {
+    $pl.insertAdjacentHTML('beforeend', '<button type="button" class="fx-mini-btn ghost pl-load-more" data-pl-load-more="1">加载更多 ' + renderedCount + '/' + playlistPanelRenderTotal + '</button>');
   }
   if (opts.animate && seq === playlistRenderSeq) animateVisiblePanelList($pl, '.pl-card', document.getElementById('playlist-panel'));
 }
@@ -20089,6 +20943,7 @@ var presetMeta = [
   { name: '唱片', desc: '唱片 · 圆形封面' },
   { name: '星河', desc: '壁纸粒子 · 音乐律动' },
   { name: '安魂', desc: '骷髅·YUI7W', descHtml: '骷髅·<span class="pc-yui7w">YUI7W</span>' },
+  { name: '光域', desc: '封面浮雕 · 空间光场' },
 ];
 var presetIcons = [
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14c3-2 5-2 8 0s5 2 8 0M3 10c3-2 5-2 8 0s5 2 8 0M3 18c3-2 5-2 8 0s5 2 8 0"/></svg>',
@@ -20098,8 +20953,9 @@ var presetIcons = [
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><path d="M16.5 5.2c2.1.9 3.4 2.4 4 4.5"/><path d="M18.8 3.2l1.5 4.8"/></svg>',
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 15c2.2-4.4 4.4-4.4 6.6 0s4.4 4.4 6.6 0S20.6 10.6 23 15"/><path d="M3 9c2.2 2.2 4.4 2.2 6.6 0s4.4-2.2 6.6 0S20.6 11.2 23 9"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>',
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2h4v6.2h4.2v3.8H14v7.6h-4v-7.6H5.8V9.4H10z"/></svg>',
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8.5" ry="4.2"/><ellipse cx="12" cy="12" rx="4.4" ry="8.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg>',
 ];
-var presetDisplayOrder = [0, 6, 5, 4, 2, 1, 3];
+var presetDisplayOrder = [7, 0, 6, 5, 4, 2, 1, 3];
 var lyricColorPresets = [
   { name:'雾蓝', color:'#a9b8c8' },
   { name:'银蓝', color:'#9db8cf' },
@@ -20147,6 +21003,7 @@ function normalizeFxArchiveSnapshot(raw) {
   return {
     visualPresetSchema: VISUAL_PRESET_SCHEMA,
     preset: savedPreset,
+    stageMood: normalizeStageMood(raw.stageMood),
     intensity: archiveNumber(raw, 'intensity', fxDefaults.intensity, 0.2, 1.6),
     cinemaShake: archiveNumber(raw, 'cinemaShake', fxDefaults.cinemaShake, 0, 1.8),
     depth: archiveNumber(raw, 'depth', fxDefaults.depth, 0.2, 1.8),
@@ -20195,6 +21052,12 @@ function normalizeFxArchiveSnapshot(raw) {
     lyricGlow: raw.lyricGlow !== false,
     lyricGlowBeat: raw.lyricGlowBeat !== false,
     lyricGlowParticles: !!raw.lyricGlowParticles,
+    dualLineLyrics: raw.dualLineLyrics !== false,
+    immersiveDirector: raw.immersiveDirector !== false,
+    trackTransition: raw.trackTransition !== false,
+    coverWorld: raw.coverWorld !== false,
+    stageAura: raw.stageAura !== false,
+    gameGuard: raw.gameGuard !== false,
     desktopLyrics: !!raw.desktopLyrics,
     desktopLyricsSize: archiveNumber(raw, 'desktopLyricsSize', fxDefaults.desktopLyricsSize, 0.72, 1.55),
     desktopLyricsOpacity: archiveNumber(raw, 'desktopLyricsOpacity', fxDefaults.desktopLyricsOpacity, 0.28, 1),
@@ -21225,14 +22088,15 @@ function refreshPresetGrid() {
 function triggerPresetParticleTransition(fromPreset, toPreset) {
   presetTransition.active = true;
   presetTransition.start = uniforms.uTime.value;
-  presetTransition.duration = toPreset === 5 ? 0.30 : 0.24;
+  var lumenFlow = toPreset === 7;
+  presetTransition.duration = lumenFlow ? 0.82 : (toPreset === 5 ? 0.30 : 0.24);
   presetTransition.from = fromPreset;
   presetTransition.to = toPreset;
   var newVisual = toPreset >= 4;
   var wallpaperFlow = toPreset === 5;
-  uniforms.uScatter.value = Math.max(uniforms.uScatter.value, fx.scatter + (newVisual ? (wallpaperFlow ? 0.008 : 0.024) : 0.12));
-  uniforms.uBurstAmt.value = Math.max(uniforms.uBurstAmt.value, wallpaperFlow ? 0.05 : 0.15);
-  camPunch = Math.max(camPunch, wallpaperFlow ? 0.04 : 0.12);
+  uniforms.uScatter.value = Math.max(uniforms.uScatter.value, fx.scatter + (newVisual ? (wallpaperFlow ? 0.008 : (lumenFlow ? 0.014 : 0.024)) : 0.12));
+  uniforms.uBurstAmt.value = Math.max(uniforms.uBurstAmt.value, wallpaperFlow ? 0.05 : (lumenFlow ? 0.10 : 0.15));
+  camPunch = Math.max(camPunch, wallpaperFlow ? 0.04 : (lumenFlow ? 0.07 : 0.12));
   for (var i = 0; i < 3; i++) {
     triggerRipple((Math.random() - 0.5) * 3.4, (Math.random() - 0.5) * 3.4, 0.58 + Math.random() * 0.32);
   }
@@ -21251,9 +22115,10 @@ function tickPresetTransition() {
   var wave = Math.sin(t * Math.PI);
   var newVisual = presetTransition.to >= 4;
   var wallpaperFlow = presetTransition.to === 5;
-  uniforms.uScatter.value = Math.max(uniforms.uScatter.value, fx.scatter + wave * (newVisual ? (wallpaperFlow ? 0.008 : 0.026) : 0.16));
-  uniforms.uBurstAmt.value = Math.max(uniforms.uBurstAmt.value, wave * (wallpaperFlow ? 0.045 : (newVisual ? 0.12 : 0.15)));
-  uniforms.uPointScale.value = fx.point * (1 + wave * (wallpaperFlow ? 0.016 : 0.048));
+  var lumenFlow = presetTransition.to === 7;
+  uniforms.uScatter.value = Math.max(uniforms.uScatter.value, fx.scatter + wave * (newVisual ? (wallpaperFlow ? 0.008 : (lumenFlow ? 0.016 : 0.026)) : 0.16));
+  uniforms.uBurstAmt.value = Math.max(uniforms.uBurstAmt.value, wave * (wallpaperFlow ? 0.045 : (lumenFlow ? 0.085 : (newVisual ? 0.12 : 0.15))));
+  uniforms.uPointScale.value = fx.point * (1 + wave * (wallpaperFlow ? 0.016 : (lumenFlow ? 0.028 : 0.048)));
   if (raw >= 1) {
     presetTransition.active = false;
     syncFxUniforms();
@@ -21267,8 +22132,19 @@ function setPreset(p, opts) {
   fx.preset = p;
   if (changed && prev === SKULL_PRESET_INDEX && p !== SKULL_PRESET_INDEX) clearSkullPresetResidue();
   if (p === SKULL_PRESET_INDEX) loadSkullParticleAsset();
+  if (changed && p === 7) {
+    fx.immersiveDirector = true;
+    fx.stageAura = true;
+    fx.lyricGlow = true;
+    fx.lyricGlowBeat = true;
+    fx.lyricGlowParticles = true;
+    fx.bloom = true;
+    fx.bloomStrength = Math.max(0.58, Number(fx.bloomStrength) || 0);
+    fx.lyricGlowStrength = Math.max(0.34, Number(fx.lyricGlowStrength) || 0);
+  }
   uniforms.uPreset.value = p;
   refreshPresetGrid();
+  if (changed && p === 7) updateFxInputs();
   if (changed && !opts.skipTransition) triggerPresetParticleTransition(prev, p);
   // 每个预设对应的相机基线 (改 userOrbit)
   if (changed && !opts.preserveCamera) {
@@ -21278,6 +22154,7 @@ function setPreset(p, opts) {
     else if (p === 4) { orbit.userRadius = 6.5; orbit.userPhi = 0.04; orbit.userTheta = 0.0; orbit.baselineRadius = 6.5; orbit.baselinePhi = 0.04; }
     else if (p === 5) { orbit.userRadius = 9.4; orbit.userPhi = 0.34; orbit.userTheta = -0.52; orbit.baselineRadius = 9.4; orbit.baselinePhi = 0.34; }
     else if (p === 6) { orbit.userRadius = 7.4; orbit.userPhi = 0.10; orbit.userTheta = 0.18; orbit.baselineRadius = 7.4; orbit.baselinePhi = 0.10; }
+    else if (p === 7) { orbit.userRadius = 7.15; orbit.userPhi = 0.055; orbit.userTheta = 0.0; orbit.baselineRadius = 7.15; orbit.baselinePhi = 0.055; }
     else              { orbit.userRadius = 6.6; orbit.userPhi = 0.08; orbit.userTheta = 0.0; orbit.baselineRadius = 6.6; orbit.baselinePhi = 0.08; }
     orbit.baselineTheta = p === 5 ? -0.52 : (p === 6 ? 0.18 : 0.0);
   }
@@ -21295,6 +22172,7 @@ function setPreset(p, opts) {
 function syncFxUniforms() {
   uniforms.uPreset.value = fx.preset;
   uniforms.uIntensity.value = fx.intensity;
+  uniforms.uDirector.value = fx.immersiveDirector !== false ? immersiveDirectorState.particle : 1;
   uniforms.uDepth.value = fx.depth;
   uniforms.uPointScale.value = fx.point;
   uniforms.uSpeed.value = fx.speed;
@@ -21304,6 +22182,7 @@ function syncFxUniforms() {
   uniforms.uCoverRes.value = normalizeCoverResolution(fx.coverResolution);
   uniforms.uBgFade.value = fx.bgFade;
   uniforms.uBloomStrength.value = fx.bloom ? fx.bloomStrength : 0;
+  uniforms.uCoverWorld.value = fx.coverWorld !== false && fx.preset === 0 ? 1 : 0;
   if (bloomParticles) bloomParticles.visible = fx.bloom && fx.bloomStrength > 0.01;
   uniforms.uEdgeEnabled.value = fx.edge ? 1 : 0;
   if (uniforms.uTintColor) uniforms.uTintColor.value.set(normalizeHexColor(fx.visualTintColor || '#9db8cf'));
@@ -21364,7 +22243,7 @@ function updateDevelopmentFxControls() {
     ['desktopLyricsClickThrough', 't-desktopLyricsClickThrough', '锁定后防误触；鼠标移到桌面歌词上按中键可锁定/解锁'],
     ['desktopLyricsCinema', 't-desktopLyricsCinema', '桌面歌词绑定鼓点电影震动，基础漂浮始终保留'],
     ['desktopLyricsHighlight', 't-desktopLyricsHighlight', '桌面歌词按播放进度高亮'],
-    ['wallpaperMode', 't-wallpaperMode', '开发中，暂不可用']
+    ['wallpaperMode', 't-wallpaperMode', '播放时可进入桌面壁纸模式']
   ].forEach(function(item){
     var locked = isDevelopmentLockedFx(item[0]);
     var el = document.getElementById(item[1]);
@@ -21437,8 +22316,23 @@ function setPerformanceQualityMode(mode, silent) {
     showToast('画质档位: ' + label);
   }
 }
+function setStageMood(mode, silent) {
+  fx.stageMood = normalizeStageMood(mode);
+  document.querySelectorAll('#stage-mood-seg [data-stage-mood]').forEach(function(btn){
+    btn.classList.toggle('active', btn.getAttribute('data-stage-mood') === fx.stageMood);
+  });
+  saveLyricLayout();
+  if (!silent) {
+    var label = fx.stageMood === 'calm' ? '静谧' : (fx.stageMood === 'live' ? '现场' : '沉浸');
+    showToast('舞台氛围: ' + label);
+  }
+}
 function updateFxInputs() {
   normalizeDevelopmentLockedFxState();
+  fx.stageMood = normalizeStageMood(fx.stageMood);
+  document.querySelectorAll('#stage-mood-seg [data-stage-mood]').forEach(function(btn){
+    btn.classList.toggle('active', btn.getAttribute('data-stage-mood') === fx.stageMood);
+  });
   applyShelfCameraDefaultAngle(false);
   setRange('fx-intensity', fx.intensity);
   setRange('fx-cineshake', fx.cinemaShake);
@@ -21486,10 +22380,22 @@ function updateFxInputs() {
   if (lyricGlowBeatToggle) lyricGlowBeatToggle.classList.toggle('on', fx.lyricGlowBeat);
   var lyricGlowParticlesToggle = document.getElementById('t-lyricGlowParticles');
   if (lyricGlowParticlesToggle) lyricGlowParticlesToggle.classList.toggle('on', fx.lyricGlowParticles);
+  var dualLineLyricsToggle = document.getElementById('t-dualLineLyrics');
+  if (dualLineLyricsToggle) dualLineLyricsToggle.classList.toggle('on', fx.dualLineLyrics !== false);
   var lyricCameraLockToggle = document.getElementById('t-lyricCameraLock');
   if (lyricCameraLockToggle) lyricCameraLockToggle.classList.toggle('on', fx.lyricCameraLock);
   document.getElementById('t-bloom').classList.toggle('on', fx.bloom);
   document.getElementById('t-edge').classList.toggle('on', fx.edge);
+  var immersiveDirectorToggle = document.getElementById('t-immersiveDirector');
+  if (immersiveDirectorToggle) immersiveDirectorToggle.classList.toggle('on', fx.immersiveDirector !== false);
+  var trackTransitionToggle = document.getElementById('t-trackTransition');
+  if (trackTransitionToggle) trackTransitionToggle.classList.toggle('on', fx.trackTransition !== false);
+  var coverWorldToggle = document.getElementById('t-coverWorld');
+  if (coverWorldToggle) coverWorldToggle.classList.toggle('on', fx.coverWorld !== false);
+  var stageAuraToggle = document.getElementById('t-stageAura');
+  if (stageAuraToggle) stageAuraToggle.classList.toggle('on', fx.stageAura !== false);
+  var gameGuardToggle = document.getElementById('t-gameGuard');
+  if (gameGuardToggle) gameGuardToggle.classList.toggle('on', fx.gameGuard !== false);
   var desktopLyricsToggle = document.getElementById('t-desktopLyrics');
   if (desktopLyricsToggle) desktopLyricsToggle.classList.toggle('on', fx.desktopLyrics);
   var desktopLyricsClickToggle = document.getElementById('t-desktopLyricsClickThrough');
@@ -21722,7 +22628,8 @@ function ensureLyricPrimaryControls() {
     't-lyricCameraLock',
     't-lyricGlow',
     't-lyricGlowBeat',
-    't-lyricGlowParticles'
+    't-lyricGlowParticles',
+    't-dualLineLyrics'
   ].forEach(function(id){ moveToggleToGrid(id, grid); });
 }
 function applyBackgroundMediaHint() {
@@ -21815,6 +22722,11 @@ function readHotkeySettings() {
   var defaults = getHotkeyDefaults();
   try {
     var raw = JSON.parse(localStorage.getItem(HOTKEY_SETTINGS_STORE_KEY) || '{}') || {};
+    if (localStorage.getItem(HOTKEY_GLOBAL_DISABLED_STORE_KEY) !== '1') {
+      raw.global = {};
+      localStorage.setItem(HOTKEY_GLOBAL_DISABLED_STORE_KEY, '1');
+      localStorage.setItem(HOTKEY_SETTINGS_STORE_KEY, JSON.stringify(raw));
+    }
     return {
       local: Object.assign({}, defaults.local, raw.local || {}),
       global: Object.assign({}, defaults.global, raw.global || {})
@@ -22372,12 +23284,19 @@ function toggleFx(key) {
   var toggle = document.getElementById(toggleId);
   if (toggle) toggle.classList.toggle('on', fx[key]);
   syncFxUniforms();
-  if (key === 'lyricCameraLock' || key === 'lyricGlow' || key === 'lyricGlowBeat' || key === 'lyricGlowParticles' || key === 'bloom' || key === 'edge' || key === 'cinema' || key === 'desktopLyrics' || key === 'desktopLyricsClickThrough' || key === 'desktopLyricsCinema' || key === 'desktopLyricsHighlight' || key === 'wallpaperMode' || key === 'shelfShowPodcasts' || key === 'shelfMergeCollections' || key === 'liveBackgroundKeep') saveLyricLayout();
+  if (key === 'lyricCameraLock' || key === 'lyricGlow' || key === 'lyricGlowBeat' || key === 'lyricGlowParticles' || key === 'dualLineLyrics' || key === 'bloom' || key === 'edge' || key === 'cinema' || key === 'immersiveDirector' || key === 'trackTransition' || key === 'coverWorld' || key === 'stageAura' || key === 'gameGuard' || key === 'desktopLyrics' || key === 'desktopLyricsClickThrough' || key === 'desktopLyricsCinema' || key === 'desktopLyricsHighlight' || key === 'wallpaperMode' || key === 'shelfShowPodcasts' || key === 'shelfMergeCollections' || key === 'liveBackgroundKeep') saveLyricLayout();
   if (key === 'floatLayer') { if (fx.floatLayer) createFloatLayer(); else destroyFloatLayer(); }
   if (key === 'desktopLyrics') applyDesktopLyricsState(true);
   if (key === 'desktopLyricsClickThrough' || key === 'desktopLyricsCinema' || key === 'desktopLyricsHighlight') pushDesktopLyricsState(true);
-  if (key === 'lyricGlow' || key === 'lyricGlowBeat' || key === 'lyricGlowParticles') pushDesktopLyricsState(true);
+  if (key === 'lyricGlow' || key === 'lyricGlowBeat' || key === 'lyricGlowParticles' || key === 'dualLineLyrics') pushDesktopLyricsState(true);
+  if (key === 'dualLineLyrics' && !fx.dualLineLyrics) clearStageSecondaryLine();
   if (key === 'wallpaperMode') applyWallpaperModeState(true);
+  if (key === 'gameGuard') {
+    updateRenderPowerClasses();
+    applyRendererPowerMode();
+    if (fx.wallpaperMode) pushWallpaperState(true);
+  }
+  if (key === 'immersiveDirector' && fx.immersiveDirector) resetImmersiveDirector();
   if (key === 'shelfShowPodcasts' || key === 'shelfMergeCollections') {
     if (shelfManager && shelfManager.rebuild) shelfManager.rebuild(true);
     if (shelfManager && shelfManager.refreshTheme) shelfManager.refreshTheme();
@@ -22409,6 +23328,11 @@ function toggleFx(key) {
   if (key === 'bloom') showToast(fx.bloom ? '溢光已开启' : '溢光已关闭');
   if (key === 'edge') showToast(fx.edge ? '已开启轮廓高亮' : '已关闭轮廓高亮');
   if (key === 'cinema') showToast(fx.cinema ? '已开启电影镜头' : '已关闭电影镜头');
+  if (key === 'immersiveDirector') showToast(fx.immersiveDirector ? '沉浸导演已开启' : '沉浸导演已关闭');
+  if (key === 'trackTransition') showToast(fx.trackTransition ? '粒子切歌已开启' : '粒子切歌已关闭');
+  if (key === 'coverWorld') showToast(fx.coverWorld ? '封面空间已开启' : '封面空间已关闭');
+  if (key === 'stageAura') showToast(fx.stageAura ? '舞台光场已开启' : '舞台光场已关闭');
+  if (key === 'gameGuard') showToast(fx.gameGuard ? '游戏保护已开启' : '游戏保护已关闭');
   if (key === 'aiDepth') {
     if (fx.aiDepth) {
       aiDepthFailUntil = 0;
@@ -26112,6 +27036,11 @@ function markSplashReadyToEnter() {
 
 document.addEventListener('DOMContentLoaded', function(){
   var s = document.getElementById('splash');
+  if (wallpaperReplicaMode) {
+    if (s) s.style.display = 'none';
+    document.body.classList.remove('splash-active', 'splash-revealing');
+    return;
+  }
   if (!s) return;
   markAppPerf('dom-content-loaded');
   armSplashSoundFallback();
@@ -26140,6 +27069,9 @@ document.addEventListener('DOMContentLoaded', function(){
 var desktopOverlayPushState = {
   lyricsAt: 0,
   wallpaperAt: 0,
+  wallpaperCheckAt: 0,
+  wallpaperFrameAt: 0,
+  wallpaperFrameSequence: 0,
   lastLyricsKey: '',
   lastLyricsBeatKey: '',
   lastWallpaperKey: ''
@@ -26175,6 +27107,7 @@ function currentDesktopLyricSnapshot() {
       var span = Math.max(0.75, nextT - curLine.t);
       return {
         text: normalizeDesktopLyricText(curLine.text || currentLyricFallbackText()),
+        nextText: normalizeDesktopLyricText(nextLine && nextLine.text || ''),
         progress: getLyricLineProgress(curLine, nextLine, t),
         progressSpan: span
       };
@@ -26185,6 +27118,7 @@ function currentDesktopLyricSnapshot() {
       var introEnd = firstLine && firstLine.t > 0 ? firstLine.t : Math.min((audio && audio.duration) || 4.8, 4.8);
       return {
         text: introText,
+        nextText: normalizeDesktopLyricText(firstLine && firstLine.text || ''),
         progress: getLyricLineProgress({ t:0, text:introText, duration:Math.max(0.8, introEnd), charCount:Math.max(1, introText.length), fallback:true }, null, t),
         progressSpan: Math.max(0.8, introEnd)
       };
@@ -26193,11 +27127,12 @@ function currentDesktopLyricSnapshot() {
   if (stageLyrics && stageLyrics.currentText) {
     return {
       text: normalizeDesktopLyricText(stageLyrics.currentText),
+      nextText: normalizeDesktopLyricText(stageLyrics.secondaryText || ''),
       progress: stageLyrics.current && stageLyrics.current.userData ? clampRange(Number(stageLyrics.current.userData.lastLyricProgress) || 0, 0, 1) : 0,
       progressSpan: 4.8
     };
   }
-  return { text: normalizeDesktopLyricText(currentDesktopSongMeta().title || 'Mineradio'), progress: 0, progressSpan: 4.8 };
+  return { text: normalizeDesktopLyricText(currentDesktopSongMeta().title || 'Mineradio'), nextText: '', progress: 0, progressSpan: 4.8 };
 }
 function desktopOverlayColorValue(value, fallback) {
   var raw = String(value || '').trim();
@@ -26213,6 +27148,226 @@ function desktopOverlayColors() {
     secondary: desktopOverlayColorValue(pal.secondary || fx.visualTintColor || '#9cffdf', '#9cffdf'),
     highlight: desktopOverlayColorValue(pal.highlight || fx.lyricHighlightColor || '#fff0b8', '#fff0b8'),
     glow: desktopOverlayColorValue(pal.glowColor || pal.secondary || pal.primary || fx.lyricGlowColor || '#9cffdf', '#9cffdf')
+  };
+}
+function wallpaperFxSnapshot(includeLargeMedia) {
+  var out = {};
+  Object.keys(fx || {}).forEach(function(key){
+    var value = fx[key];
+    var kind = typeof value;
+    if (value == null || kind === 'number' || kind === 'boolean') {
+      out[key] = value;
+      return;
+    }
+    if (kind === 'string') {
+      if (includeLargeMedia || value.length <= 1024) out[key] = value;
+      return;
+    }
+    if (includeLargeMedia && kind === 'object') {
+      try { out[key] = JSON.parse(JSON.stringify(value)); } catch (e) {}
+    }
+  });
+  return out;
+}
+function wallpaperQueueSnapshot() {
+  return (Array.isArray(playQueue) ? playQueue : []).slice(0, 160).map(function(song){
+    song = song || {};
+    return {
+      id: song.id == null ? '' : song.id,
+      type: song.type || 'song',
+      name: song.name || song.title || '',
+      artist: song.artist || song.ar || song.author || '',
+      cover: (typeof songCoverSrc === 'function' ? songCoverSrc(song, 360) : '') || song.cover || '',
+      duration: song.duration || song.durationMs || song.dt || 0
+    };
+  });
+}
+function wallpaperVisualPosePayload() {
+  var pose = {
+    time: uniforms && uniforms.uTime ? Number(uniforms.uTime.value) || 0 : 0,
+    camera: null,
+    particles: null,
+    particleDim: uniforms && uniforms.uParticleDim ? Number(uniforms.uParticleDim.value) || 0 : 1,
+    shader: {
+      alpha: uniforms && uniforms.uAlpha ? Number(uniforms.uAlpha.value) || 0 : 0,
+      floatAlpha: uniforms && uniforms.uFloatAlpha ? Number(uniforms.uFloatAlpha.value) || 0 : 0,
+      loading: uniforms && uniforms.uLoading ? Number(uniforms.uLoading.value) || 0 : 0,
+      colorMix: uniforms && uniforms.uColorMixT ? Number(uniforms.uColorMixT.value) || 0 : 1,
+      trackTransition: uniforms && uniforms.uTrackTransition ? Number(uniforms.uTrackTransition.value) || 0 : 1,
+      burst: uniforms && uniforms.uBurstAmt ? Number(uniforms.uBurstAmt.value) || 0 : 0,
+      lumenRelease: uniforms && uniforms.uLumenRelease ? Number(uniforms.uLumenRelease.value) || 0 : 0,
+      vinylSpin: uniforms && uniforms.uVinylSpin ? Number(uniforms.uVinylSpin.value) || 0 : 0,
+      hasDepth: uniforms && uniforms.uHasDepth ? Number(uniforms.uHasDepth.value) || 0 : 0,
+      aiBoost: uniforms && uniforms.uAiBoost ? Number(uniforms.uAiBoost.value) || 0 : 0,
+      auraStrength: stageAuraUniforms && stageAuraUniforms.uStrength ? Number(stageAuraUniforms.uStrength.value) || 0 : 0
+    }
+  };
+  if (camera) {
+    pose.camera = {
+      position: [camera.position.x, camera.position.y, camera.position.z],
+      quaternion: [camera.quaternion.x, camera.quaternion.y, camera.quaternion.z, camera.quaternion.w],
+      fov: camera.fov,
+      zoom: camera.zoom
+    };
+  }
+  if (particles) pose.particles = [particles.rotation.x, particles.rotation.y, particles.rotation.z];
+  return pose;
+}
+function wallpaperDirectorPayload() {
+  var out = {};
+  ['phase','candidate','candidateFor','trackFloor','trackCeil','normalizedEnergy','flux','trend','lastSignal','beatDensity','sectionMomentum','peakForecast','lastBeatPulse','fastEnergy','slowEnergy','particle','camera','depth','bloom','worldYaw','worldPitch','guardActive'].forEach(function(key){
+    out[key] = immersiveDirectorState[key];
+  });
+  return out;
+}
+var wallpaperBackgroundDynamicsState = {
+  lastAt: 0,
+  bassPeak: 0.12,
+  midPeak: 0.10,
+  treblePeak: 0.08,
+  energyPeak: 0.10,
+  smoothBass: 0,
+  smoothMid: 0,
+  smoothTreb: 0,
+  smoothEnergy: 0,
+  beatPulse: 0,
+  previousBass: 0,
+  previousEnergy: 0
+};
+function currentWallpaperDynamicsPayload() {
+  return {
+    smoothBass: Number(smoothBass) || 0,
+    smoothMid: Number(smoothMid) || 0,
+    smoothTreb: Number(smoothTreb) || 0,
+    smoothEnergy: Number(smoothEnergy) || 0,
+    beatPulse: Number(beatPulse) || 0,
+    audioEnergy: Number(audioEnergy) || 0,
+    bass: Number(bass) || 0,
+    mid: Number(mid) || 0,
+    treble: Number(treble) || 0,
+    lyricSunEnergy: Number(lyricSunEnergy) || 0,
+    beatOnset: !!beatOnsetFlag,
+    beatCamera: beatCam ? {
+      punch: Number(beatCam.punch) || 0,
+      thetaKick: Number(beatCam.thetaKick) || 0,
+      phiKick: Number(beatCam.phiKick) || 0,
+      radiusKick: Number(beatCam.radiusKick) || 0,
+      rollKick: Number(beatCam.rollKick) || 0
+    } : null
+  };
+}
+function sampleWallpaperBackgroundDynamics(now) {
+  var state = wallpaperBackgroundDynamicsState;
+  var dt = state.lastAt ? clampRange((now - state.lastAt) / 1000, 0.008, 0.05) : 1 / 60;
+  state.lastAt = now;
+  var frameScale = Math.max(0.25, dt * 60);
+  var active = !!(analyser && playing && audio && !audio.paused);
+  var rb = 0, rm = 0, rt = 0, re = 0;
+  if (active) {
+    if (audioCtx && audioCtx.state === 'suspended') resumeAudioAnalysis();
+    analyser.getByteFrequencyData(frequencyData);
+    analyser.getByteTimeDomainData(timeDomainData);
+    var len = frequencyData.length;
+    var kickEnd = Math.min(7, len);
+    var vocalEnd = Math.min(len, 140);
+    var midEnd = Math.min(len, 280);
+    var bKick = 0, mInst = 0, tHigh = 0, rms = 0;
+    for (var i = 0; i < kickEnd; i++) bKick += frequencyData[i] / 255;
+    for (var j = vocalEnd; j < midEnd; j++) mInst += frequencyData[j] / 255;
+    for (var k = midEnd; k < len; k++) tHigh += frequencyData[k] / 255;
+    for (var n = 0; n < timeDomainData.length; n++) {
+      var tv = (timeDomainData[n] - 128) / 128;
+      rms += tv * tv;
+    }
+    bKick /= Math.max(1, kickEnd);
+    mInst /= Math.max(1, midEnd - vocalEnd);
+    tHigh /= Math.max(1, len - midEnd);
+    rms = Math.sqrt(rms / Math.max(1, timeDomainData.length));
+    state.bassPeak = Math.max(state.bassPeak * Math.pow(0.994, frameScale), bKick, 0.030);
+    state.midPeak = Math.max(state.midPeak * Math.pow(0.993, frameScale), mInst, 0.026);
+    state.treblePeak = Math.max(state.treblePeak * Math.pow(0.992, frameScale), tHigh, 0.018);
+    state.energyPeak = Math.max(state.energyPeak * Math.pow(0.995, frameScale), rms, 0.030);
+    rb = Math.min(1, Math.pow(bKick / Math.max(0.038, state.bassPeak * 0.66), 0.78));
+    rm = Math.min(1, Math.pow(mInst / Math.max(0.025, state.midPeak * 0.70), 0.86));
+    rt = Math.min(1, Math.pow(tHigh / Math.max(0.020, state.treblePeak * 0.74), 0.92));
+    re = Math.min(1, Math.pow(rms / Math.max(0.034, state.energyPeak * 0.68), 0.82));
+  }
+  function follow(previous, next, attack, release) {
+    var amount = next > previous ? attack : release;
+    var adjusted = 1 - Math.pow(1 - amount, frameScale);
+    return previous + (next - previous) * adjusted;
+  }
+  state.smoothBass = follow(state.smoothBass, active ? Math.min(0.82, rb * 0.78 + re * 0.025) : 0, 0.28, 0.075);
+  state.smoothMid = follow(state.smoothMid, active ? Math.min(0.68, rm * 0.64 + re * 0.025) : 0, 0.18, 0.060);
+  state.smoothTreb = follow(state.smoothTreb, active ? Math.min(0.56, rt * 0.54) : 0, 0.18, 0.055);
+  state.smoothEnergy = follow(state.smoothEnergy, active ? Math.min(0.72, re) : 0, 0.16, 0.055);
+  var bassOnset = Math.max(0, rb - state.previousBass);
+  var energyOnset = Math.max(0, re - state.previousEnergy);
+  state.previousBass += (rb - state.previousBass) * 0.18;
+  state.previousEnergy += (re - state.previousEnergy) * 0.12;
+  state.beatPulse *= Math.pow(0.36, dt);
+  var onset = active && rb > 0.38 && bassOnset > 0.055 && energyOnset > 0.012;
+  if (onset) state.beatPulse = Math.max(state.beatPulse, Math.min(0.72, bassOnset * 1.9 + rb * 0.24));
+  var finalBass = Math.min(0.90, state.smoothBass * 1.05 + state.beatPulse * 0.18) * fx.intensity;
+  var finalMid = Math.min(0.72, state.smoothMid * 1.12) * fx.intensity;
+  var finalTreble = Math.min(0.62, state.smoothTreb * 1.20) * fx.intensity;
+  if (fx.preset >= 4) {
+    var wallpaperAudio = fx.preset === 5;
+    var ringBass = state.smoothBass * (wallpaperAudio ? 1.10 : 1.58) + state.beatPulse * (wallpaperAudio ? 0.18 : 0.42) - state.smoothMid * 0.16 - state.smoothTreb * 0.06;
+    var ringMid = state.smoothMid * (wallpaperAudio ? 1.16 : 1.82) - state.smoothBass * 0.14 - state.smoothTreb * 0.07;
+    var ringTreble = state.smoothTreb * (wallpaperAudio ? 1.34 : 2.28) - state.smoothMid * 0.10 - state.smoothBass * 0.05;
+    finalBass = Math.pow(clamp01((ringBass - 0.050) / 0.58), 0.72) * fx.intensity;
+    finalMid = Math.pow(clamp01((ringMid - 0.045) / 0.46), 0.78) * fx.intensity;
+    finalTreble = Math.pow(clamp01((ringTreble - 0.030) / 0.34), 0.84) * fx.intensity;
+    if (wallpaperAudio) {
+      finalBass = Math.min(finalBass, 0.46 * fx.intensity);
+      finalMid = Math.min(finalMid, 0.40 * fx.intensity);
+      finalTreble = Math.min(finalTreble, 0.36 * fx.intensity);
+    }
+  }
+  var phase = (audio && isFinite(audio.currentTime) ? audio.currentTime : now / 1000) * 7.3;
+  return {
+    smoothBass: state.smoothBass,
+    smoothMid: state.smoothMid,
+    smoothTreb: state.smoothTreb,
+    smoothEnergy: state.smoothEnergy,
+    beatPulse: state.beatPulse,
+    audioEnergy: Math.max(state.smoothEnergy, state.beatPulse * 0.30),
+    bass: finalBass,
+    mid: finalMid,
+    treble: finalTreble,
+    lyricSunEnergy: clamp01(state.smoothEnergy * 0.46 + state.smoothMid * 0.34 + state.smoothTreb * 0.20),
+    beatOnset: onset,
+    beatCamera: {
+      punch: state.beatPulse * 0.58,
+      thetaKick: Math.sin(phase) * state.beatPulse * 0.075,
+      phiKick: Math.cos(phase * 0.83) * state.beatPulse * 0.048,
+      radiusKick: state.beatPulse * 0.12,
+      rollKick: Math.sin(phase * 0.61) * state.beatPulse * 0.036
+    }
+  };
+}
+function wallpaperFramePayload(options) {
+  options = options || {};
+  var now = performance.now();
+  var sourceCovered = typeof isMainSceneCoveredBySplash === 'function' && isMainSceneCoveredBySplash();
+  var sourceActive = !options.background && !sourceCovered && !document.hidden && !(desktopRuntimeState && desktopRuntimeState.minimized);
+  var lyric = currentDesktopLyricSnapshot();
+  return {
+    enabled: !!fx.wallpaperMode && !isDevelopmentLockedFx('wallpaperMode'),
+    sequence: ++desktopOverlayPushState.wallpaperFrameSequence,
+    sourceNow: now,
+    sourceActive: sourceActive,
+    sourceFps: sourceActive && typeof renderPerfState !== 'undefined' ? Number(renderPerfState.fps) || 0 : 60,
+    text: lyric.text,
+    nextText: lyric.nextText || '',
+    progress: lyric.progress,
+    progressSpan: lyric.progressSpan,
+    playing: !!playing,
+    playback: desktopLyricsPlaybackPayload(),
+    dynamics: sourceActive ? currentWallpaperDynamicsPayload() : sampleWallpaperBackgroundDynamics(now),
+    director: sourceActive ? wallpaperDirectorPayload() : null,
+    pose: sourceActive ? wallpaperVisualPosePayload() : null
   };
 }
 function desktopLyricsMotionPayload() {
@@ -26277,6 +27432,7 @@ function desktopLyricsPayload(forceBeatMap) {
   var payload = {
     enabled: !!fx.desktopLyrics && !isDevelopmentLockedFx('desktopLyrics'),
     text: lyric.text,
+    nextText: lyric.nextText || '',
     progress: lyric.progress,
     progressSpan: lyric.progressSpan,
     title: meta.title,
@@ -26306,16 +27462,321 @@ function desktopLyricsPayload(forceBeatMap) {
 }
 function wallpaperPayload() {
   var meta = currentDesktopSongMeta();
+  var lyric = currentDesktopLyricSnapshot();
+  var queue = wallpaperQueueSnapshot();
   return {
     enabled: !!fx.wallpaperMode && !isDevelopmentLockedFx('wallpaperMode'),
+    text: lyric.text,
+    nextText: lyric.nextText || '',
+    progress: lyric.progress,
+    progressSpan: lyric.progressSpan,
     title: meta.title,
     artist: meta.artist,
     cover: meta.cover,
     playing: !!playing,
     preset: fx.preset,
+    gameGuard: fx.gameGuard !== false,
     opacity: clampRange(fx.wallpaperOpacity == null ? fxDefaults.wallpaperOpacity : Number(fx.wallpaperOpacity), 0.35, 1),
-    colors: desktopOverlayColors()
+    playback: desktopLyricsPlaybackPayload(),
+    motion: desktopLyricsMotionPayload(),
+    colors: desktopOverlayColors(),
+    fx: wallpaperFxSnapshot(true),
+    queue: queue,
+    queueKey: [currentIdx, queue.length, queue.map(function(song){ return [song.id, song.name, song.cover].join(':'); }).join('|')].join('::'),
+    currentIndex: currentIdx,
+    ui: { immersive: !!immersiveMode, diy: !!diyPlayerMode }
   };
+}
+function wallpaperReplicaStableKey(value) {
+  try { return JSON.stringify(value || {}); } catch (e) { return String(Date.now()); }
+}
+function applyWallpaperReplicaQueue(payload) {
+  if (!wallpaperReplicaMode || !payload || !Array.isArray(payload.queue)) return;
+  var key = payload.queueKey || wallpaperReplicaStableKey([payload.currentIndex, payload.queue]);
+  if (key === wallpaperReplicaQueueKey) return;
+  wallpaperReplicaQueueKey = key;
+  playQueue = payload.queue.map(function(song){ return Object.assign({}, song || {}); });
+  currentIdx = Number.isFinite(Number(payload.currentIndex)) ? Number(payload.currentIndex) : -1;
+  if (currentIdx < 0 || currentIdx >= playQueue.length) currentIdx = -1;
+  if (shelfManager && shelfManager.rebuild) shelfManager.rebuild(true);
+}
+function applyWallpaperReplicaFx(snapshot, force) {
+  if (!wallpaperReplicaMode || !snapshot || typeof snapshot !== 'object') return;
+  var key = wallpaperReplicaStableKey(snapshot);
+  if (!force && key === wallpaperReplicaFxKey) return;
+  wallpaperReplicaFxKey = key;
+  var previous = {
+    preset: fx.preset,
+    coverResolution: fx.coverResolution,
+    floatLayer: !!fx.floatLayer,
+    backCover: !!fx.backCover,
+    particleLyrics: !!fx.particleLyrics,
+    shelf: fx.shelf,
+    lyricStyle: [fx.lyricFont, fx.lyricLetterSpacing, fx.lyricLineHeight, fx.lyricWeight, fx.lyricScale, fx.lyricColorMode, fx.lyricColor, fx.lyricHighlightMode, fx.lyricHighlightColor, fx.lyricGlowColor].join('|'),
+    background: wallpaperReplicaStableKey([fx.backgroundColorMode, fx.backgroundColor, fx.backgroundOpacity, fx.backgroundImage, fx.backgroundMedia])
+  };
+  var desiredPreset = Object.prototype.hasOwnProperty.call(snapshot, 'preset') ? Number(snapshot.preset) : Number(fx.preset);
+  Object.keys(snapshot).forEach(function(name){
+    if (name !== 'preset') fx[name] = snapshot[name];
+  });
+  fx.wallpaperMode = true;
+  if (Number.isFinite(desiredPreset) && desiredPreset !== previous.preset) {
+    setPreset(desiredPreset, { silent:true, preserveCamera:false, noSave:true });
+  } else if (Number.isFinite(desiredPreset)) {
+    fx.preset = desiredPreset;
+  }
+  syncFxUniforms();
+  if (fx.coverResolution !== previous.coverResolution) applyCoverParticleResolution(fx.coverResolution, { reload:true });
+  if (!!fx.floatLayer !== previous.floatLayer) {
+    if (fx.floatLayer) createFloatLayer(); else destroyFloatLayer();
+  }
+  if (!!fx.backCover !== previous.backCover) {
+    if (fx.backCover) createBackCoverLayer(); else destroyBackCoverLayer();
+  }
+  if (!!fx.particleLyrics !== previous.particleLyrics && fx.particleLyrics) createLyricsParticles();
+  if (fx.shelf !== previous.shelf && shelfManager) shelfManager.setMode(fx.shelf);
+  var lyricStyle = [fx.lyricFont, fx.lyricLetterSpacing, fx.lyricLineHeight, fx.lyricWeight, fx.lyricScale, fx.lyricColorMode, fx.lyricColor, fx.lyricHighlightMode, fx.lyricHighlightColor, fx.lyricGlowColor].join('|');
+  if (lyricStyle !== previous.lyricStyle) refreshCurrentLyricStyle();
+  var background = wallpaperReplicaStableKey([fx.backgroundColorMode, fx.backgroundColor, fx.backgroundOpacity, fx.backgroundImage, fx.backgroundMedia]);
+  if (background !== previous.background) applyCustomBackground();
+  document.body.style.opacity = '1';
+  updateRenderPowerClasses();
+  applyRendererPowerMode();
+}
+function applyWallpaperReplicaCover(src) {
+  if (!wallpaperReplicaMode) return;
+  src = String(src || '').trim();
+  if (src === wallpaperReplicaLastCover) return;
+  wallpaperReplicaLastCover = src;
+  var token = ++trackSwitchToken;
+  if (!src) {
+    loadCoverFromUrl('', { trackToken:token });
+    return;
+  }
+  if (/^data:image\//i.test(src)) {
+    applyCoverDataUrl(src, { trackToken:token, deferHeavy:false, colorMixDuration:520 });
+    return;
+  }
+  var absolute = src;
+  try { absolute = new URL(src, window.location.href).href; } catch (e) {}
+  if (/^https?:\/\//i.test(absolute)) {
+    loadCoverFromUrl(absolute, { trackToken:token, deferHeavy:false, colorMixDuration:520 });
+    return;
+  }
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.decoding = 'async';
+  img.onload = function(){
+    if (token !== trackSwitchToken) return;
+    var cv = makeSquareCoverCanvas(img, coverTextureSizeForResolution(fx.coverResolution));
+    setAlbumBackground(src);
+    applyCoverCanvas(cv, src, { trackToken:token, coverSourceKind:'url', coverSource:src, colorMixDuration:520 });
+  };
+  img.src = src;
+}
+function updateWallpaperReplicaUi(payload) {
+  payload = payload || {};
+  var playback = payload.playback || {};
+  var current = Math.max(0, Number(playback.time) || 0);
+  var duration = Math.max(0, Number(playback.duration) || 0);
+  var title = String(payload.title || 'Mineradio');
+  var artist = String(payload.artist || '');
+  playing = !!payload.playing;
+  if (currentIdx >= 0 && playQueue[currentIdx]) {
+    playQueue[currentIdx].name = title;
+    playQueue[currentIdx].artist = artist;
+    playQueue[currentIdx].cover = payload.cover || playQueue[currentIdx].cover || '';
+    playQueue[currentIdx].duration = duration;
+    currentLocalSong = null;
+  } else {
+    currentLocalSong = { type:'wallpaper-replica', name:title, artist:artist, cover:payload.cover || '', duration:duration };
+  }
+  var thumbTitle = document.getElementById('thumb-title');
+  var thumbArtist = document.getElementById('thumb-artist');
+  if (thumbTitle) thumbTitle.textContent = title;
+  if (thumbArtist) thumbArtist.textContent = artist;
+  updateControlTrackInfo({ name:title, artist:artist });
+  setPlayIcon(playing);
+  setProgressVisual(duration > 0 ? current / duration * 100 : 0);
+  var timeDisplay = document.getElementById('time-display');
+  if (timeDisplay) timeDisplay.textContent = formatProgramTime(current) + ' / ' + (duration > 0 ? formatProgramTime(duration) : '0:00');
+  var bottom = document.getElementById('bottom-bar');
+  if (bottom) bottom.classList.add('visible');
+  if (bottom) bottom.classList.remove('soft-hidden');
+  if (payload.ui) {
+    immersiveMode = !!payload.ui.immersive;
+    document.body.classList.toggle('immersive-mode', immersiveMode);
+    if (!!payload.ui.diy !== !!diyPlayerMode) applyDiyMode(!!payload.ui.diy, { save:false });
+  }
+  applyWallpaperReplicaCover(payload.cover);
+}
+function wallpaperReplicaFrameAgeMs() {
+  return wallpaperReplicaState.lastFrameAt ? Math.max(0, performance.now() - wallpaperReplicaState.lastFrameAt) : 1e9;
+}
+function wallpaperReplicaUsesSourcePose() {
+  return !!(wallpaperReplicaMode && wallpaperReplicaState.frame && wallpaperReplicaState.frame.sourceActive !== false && wallpaperReplicaFrameAgeMs() < 90);
+}
+function wallpaperReplicaPlaybackSnapshot() {
+  var frame = wallpaperReplicaState.frame || {};
+  var playback = frame.playback || {};
+  var duration = Math.max(0, Number(playback.duration) || 0);
+  var time = Math.max(0, Number(playback.time) || 0);
+  if (frame.playing && wallpaperReplicaState.lastFrameAt) {
+    time += wallpaperReplicaFrameAgeMs() / 1000 * clampRange(Number(playback.rate) || 1, 0.25, 4);
+  }
+  if (duration > 0) time = Math.min(duration, time);
+  return { time:time, duration:duration, rate:clampRange(Number(playback.rate) || 1, 0.25, 4) };
+}
+function updateWallpaperReplicaProgressFrame() {
+  if (!wallpaperReplicaMode || !wallpaperReplicaState.frame) return;
+  var playback = wallpaperReplicaPlaybackSnapshot();
+  var ratio = playback.duration > 0 ? clampRange(playback.time / playback.duration, 0, 1) : 0;
+  if (Math.abs(ratio - wallpaperReplicaState.lastProgress) > 0.00002) {
+    wallpaperReplicaState.lastProgress = ratio;
+    setProgressVisual(ratio * 100);
+  }
+}
+function applyWallpaperReplicaGuard(payload) {
+  if (!payload || !payload.desktopGuard) return;
+  var guardChanged = desktopRuntimeState.guardActive !== !!payload.desktopGuard.active;
+  desktopRuntimeState.wallpaperMode = true;
+  desktopRuntimeState.guardActive = !!payload.desktopGuard.active;
+  desktopRuntimeState.guardProcess = String(payload.desktopGuard.processName || '');
+  desktopRuntimeState.guardAvailable = payload.desktopGuard.available !== false;
+  if (guardChanged) {
+    updateRenderPowerClasses();
+    applyRendererPowerMode();
+    if (typeof renderPerfState !== 'undefined') renderPerfState.lastRenderAt = 0;
+  }
+}
+function applyWallpaperReplicaPayload(payload, isFrame) {
+  if (!wallpaperReplicaMode || !payload) return;
+  wallpaperReplicaState.enabled = payload.enabled !== false;
+  wallpaperReplicaState.playing = !!payload.playing;
+  document.body.style.visibility = wallpaperReplicaState.enabled ? 'visible' : 'hidden';
+  applyWallpaperReplicaGuard(payload);
+  if (isFrame) {
+    wallpaperReplicaState.lastFrameAt = performance.now();
+    wallpaperReplicaState.sourceActive = payload.sourceActive !== false;
+    wallpaperReplicaState.frame = payload;
+    playing = !!payload.playing;
+    return;
+  }
+  if (payload.fx) applyWallpaperReplicaFx(payload.fx, true);
+  applyWallpaperReplicaQueue(payload);
+  updateWallpaperReplicaUi(payload);
+  if (payload.colors) {
+    var colorKey = wallpaperReplicaStableKey(payload.colors);
+    if (wallpaperReplicaState.colorKey !== colorKey) {
+      wallpaperReplicaState.colorKey = colorKey;
+      setStageLyricPalette({
+        primary: payload.colors.primary,
+        secondary: payload.colors.secondary,
+        highlight: payload.colors.highlight,
+        glowColor: payload.colors.glow
+      });
+    }
+  }
+}
+function applyWallpaperReplicaDynamics() {
+  if (!wallpaperReplicaMode || !wallpaperReplicaState.frame) return;
+  if (wallpaperReplicaFrameAgeMs() > 140) return;
+  var frame = wallpaperReplicaState.frame;
+  var dynamic = frame.dynamics || {};
+  smoothBass = Number(dynamic.smoothBass) || 0;
+  smoothMid = Number(dynamic.smoothMid) || 0;
+  smoothTreb = Number(dynamic.smoothTreb) || 0;
+  smoothEnergy = Number(dynamic.smoothEnergy) || 0;
+  beatPulse = Number(dynamic.beatPulse) || 0;
+  audioEnergy = Number(dynamic.audioEnergy) || 0;
+  bass = Number(dynamic.bass) || 0;
+  mid = Number(dynamic.mid) || 0;
+  treble = Number(dynamic.treble) || 0;
+  lyricSunEnergy = Number(dynamic.lyricSunEnergy) || 0;
+  beatOnsetFlag = !!dynamic.beatOnset;
+  playing = !!frame.playing;
+  if (dynamic.beatCamera && beatCam) {
+    ['punch','thetaKick','phiKick','radiusKick','rollKick'].forEach(function(key){
+      beatCam[key] = Number(dynamic.beatCamera[key]) || 0;
+    });
+  }
+}
+function applyWallpaperReplicaDirector() {
+  if (!wallpaperReplicaUsesSourcePose() || !wallpaperReplicaState.frame.director) return;
+  var sourceDirector = wallpaperReplicaState.frame.director;
+  Object.keys(sourceDirector).forEach(function(key){ immersiveDirectorState[key] = sourceDirector[key]; });
+  document.body.dataset.visualPhase = sourceDirector.phase || 'idle';
+}
+function applyWallpaperReplicaRenderPose() {
+  if (!wallpaperReplicaUsesSourcePose() || !wallpaperReplicaState.frame.pose) return;
+  var pose = wallpaperReplicaState.frame.pose;
+  if (Number.isFinite(Number(pose.time))) {
+    uniforms.uTime.value = Number(pose.time);
+    if (stageAuraUniforms) stageAuraUniforms.uTime.value = Number(pose.time);
+  }
+  if (uniforms.uParticleDim && Number.isFinite(Number(pose.particleDim))) uniforms.uParticleDim.value = Number(pose.particleDim);
+  if (pose.shader) {
+    var shaderMap = {
+      alpha:'uAlpha',
+      floatAlpha:'uFloatAlpha',
+      loading:'uLoading',
+      colorMix:'uColorMixT',
+      trackTransition:'uTrackTransition',
+      burst:'uBurstAmt',
+      lumenRelease:'uLumenRelease',
+      vinylSpin:'uVinylSpin',
+      hasDepth:'uHasDepth',
+      aiBoost:'uAiBoost'
+    };
+    Object.keys(shaderMap).forEach(function(key){
+      var uniform = uniforms[shaderMap[key]];
+      if (uniform && Number.isFinite(Number(pose.shader[key]))) uniform.value = Number(pose.shader[key]);
+    });
+    if (stageAuraUniforms && stageAuraUniforms.uStrength && Number.isFinite(Number(pose.shader.auraStrength))) {
+      stageAuraUniforms.uStrength.value = Number(pose.shader.auraStrength);
+    }
+  }
+  if (pose.camera && pose.camera.position && pose.camera.quaternion) {
+    camera.position.fromArray(pose.camera.position);
+    camera.quaternion.fromArray(pose.camera.quaternion);
+    var projectionChanged = false;
+    if (Number.isFinite(Number(pose.camera.fov)) && Math.abs(camera.fov - Number(pose.camera.fov)) > 0.001) {
+      camera.fov = Number(pose.camera.fov);
+      projectionChanged = true;
+    }
+    if (Number.isFinite(Number(pose.camera.zoom)) && Math.abs(camera.zoom - Number(pose.camera.zoom)) > 0.001) {
+      camera.zoom = Number(pose.camera.zoom);
+      projectionChanged = true;
+    }
+    if (projectionChanged) camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+  }
+  if (pose.particles && particles) {
+    particles.rotation.set(Number(pose.particles[0]) || 0, Number(pose.particles[1]) || 0, Number(pose.particles[2]) || 0);
+    if (bloomParticles) bloomParticles.rotation.copy(particles.rotation);
+    if (floatGroup) floatGroup.rotation.copy(particles.rotation);
+    if (backCoverGroup) backCoverGroup.rotation.copy(particles.rotation);
+  }
+}
+function initWallpaperReplica() {
+  if (!wallpaperReplicaMode) return;
+  desktopRuntimeState.desktop = true;
+  desktopRuntimeState.minimized = false;
+  desktopRuntimeState.visible = true;
+  desktopRuntimeState.focused = false;
+  desktopRuntimeState.wallpaperMode = true;
+  document.body.classList.remove('splash-active', 'splash-revealing', 'empty-home-active', 'home-controls-locked');
+  var splash = document.getElementById('splash');
+  if (splash) splash.style.display = 'none';
+  var bottom = document.getElementById('bottom-bar');
+  if (bottom) bottom.classList.add('visible');
+  applyCustomBackground();
+  updateRenderPowerClasses();
+  applyRendererPowerMode();
+  var api = window.desktopOverlay;
+  if (!api) return;
+  if (typeof api.onWallpaperState === 'function') api.onWallpaperState(function(payload){ applyWallpaperReplicaPayload(payload, false); });
+  if (typeof api.onWallpaperFrame === 'function') api.onWallpaperFrame(function(payload){ applyWallpaperReplicaPayload(payload, true); });
 }
 function pushDesktopLyricsState(force) {
   var api = getDesktopWindowApi();
@@ -26345,13 +27806,34 @@ function pushWallpaperState(force) {
   var api = getDesktopWindowApi();
   if (!api || typeof api.updateWallpaperMode !== 'function') return;
   var now = performance.now();
-  if (!force && now - desktopOverlayPushState.wallpaperAt < 260) return;
+  if (!force && now - desktopOverlayPushState.wallpaperCheckAt < 160) return;
+  desktopOverlayPushState.wallpaperCheckAt = now;
   var payload = wallpaperPayload();
-  var key = payload.enabled + '|' + payload.title + '|' + payload.artist + '|' + payload.cover + '|' + payload.playing + '|' + payload.preset + '|' + payload.opacity;
-  if (!force && key === desktopOverlayPushState.lastWallpaperKey && now - desktopOverlayPushState.wallpaperAt < 1400) return;
+  var colors = payload.colors || {};
+  var playback = payload.playback || {};
+  var fxKey = '';
+  try { fxKey = JSON.stringify(payload.fx || {}); } catch (e) {}
+  var key = payload.enabled + '|' + payload.gameGuard + '|' + payload.title + '|' + payload.artist + '|' + payload.cover + '|' + payload.playing + '|' + payload.preset + '|' + payload.opacity + '|' + Math.round((playback.duration || 0) * 2) + '|' + colors.primary + '|' + colors.secondary + '|' + colors.highlight + '|' + colors.glow + '|' + payload.queueKey + '|' + (payload.ui && payload.ui.immersive) + '|' + (payload.ui && payload.ui.diy) + '|' + fxKey;
+  if (!force && key === desktopOverlayPushState.lastWallpaperKey) return;
   desktopOverlayPushState.wallpaperAt = now;
   desktopOverlayPushState.lastWallpaperKey = key;
   api.updateWallpaperMode(payload).catch(function(e){ console.warn('wallpaper update failed:', e); });
+}
+var wallpaperConfigSyncTimer = 0;
+function scheduleWallpaperConfigSync() {
+  if (wallpaperReplicaMode || wallpaperConfigSyncTimer || !fx || !fx.wallpaperMode) return;
+  wallpaperConfigSyncTimer = setTimeout(function(){
+    wallpaperConfigSyncTimer = 0;
+    pushWallpaperState(true);
+  }, 16);
+}
+function pushWallpaperFrame(options) {
+  var api = getDesktopWindowApi();
+  if (!api || typeof api.sendWallpaperFrame !== 'function' || !fx.wallpaperMode) return;
+  var now = performance.now();
+  if (now - desktopOverlayPushState.wallpaperFrameAt < 4) return;
+  desktopOverlayPushState.wallpaperFrameAt = now;
+  api.sendWallpaperFrame(wallpaperFramePayload(options));
 }
 function applyWallpaperModeState(force) {
   var api = getDesktopWindowApi();
@@ -26365,11 +27847,18 @@ function applyWallpaperModeState(force) {
 }
 function syncDesktopOverlayState() {
   if (fx.desktopLyrics) pushDesktopLyricsState(false);
-  if (fx.wallpaperMode) pushWallpaperState(false);
+  if (fx.wallpaperMode) {
+    pushWallpaperState(false);
+    pushWallpaperFrame();
+  }
 }
 setInterval(function(){
   if (fx && (fx.desktopLyrics || fx.wallpaperMode)) syncDesktopOverlayState();
 }, 320);
+setInterval(function(){
+  if (!fx || !fx.wallpaperMode || wallpaperReplicaMode) return;
+  if (document.hidden || (desktopRuntimeState && desktopRuntimeState.minimized)) pushWallpaperFrame({ background:true });
+}, 16);
 
 // 全屏
 var desktopFullscreenActive = false;
@@ -26425,6 +27914,7 @@ function toggleFullscreen() {
     desktopFullscreenActive = isFullScreen;
     document.body.classList.toggle('desktop-maximized', isMaximized);
     document.body.classList.toggle('desktop-fullscreen', isFullScreen);
+    document.body.classList.toggle('wallpaper-shell', !!desktopWindowState.isWallpaperMode);
     desktopRuntimeState.fullscreen = isFullScreen;
     if (isFullScreen) layoutFullscreenDiyZone();
     if (isFullScreen !== wasFullScreen) {
@@ -26475,6 +27965,43 @@ function toggleFullscreen() {
       showToast(enabled ? '桌面歌词已开启' : '桌面歌词已关闭');
     });
   }
+  if (typeof api.onWallpaperEnabledState === 'function') {
+    api.onWallpaperEnabledState(function(payload){
+      var enabled = !!(payload && payload.enabled);
+      if (fx.wallpaperMode === enabled) return;
+      fx.wallpaperMode = enabled;
+      updateFxInputs();
+      saveLyricLayout();
+      if (!enabled) showToast('壁纸模式已关闭');
+    });
+  }
+  if (typeof api.onWallpaperToggleRequest === 'function') {
+    api.onWallpaperToggleRequest(function(){
+      if (fx.wallpaperMode) {
+        fx.wallpaperMode = false;
+        updateFxInputs();
+        saveLyricLayout();
+        applyWallpaperModeState(true);
+        return;
+      }
+      if (!playing) {
+        showToast('播放后再进入壁纸模式');
+        return;
+      }
+      fx.wallpaperMode = true;
+      updateFxInputs();
+      saveLyricLayout();
+      applyWallpaperModeState(true);
+    });
+  }
+  if (typeof api.onWallpaperControlCommand === 'function') {
+    api.onWallpaperControlCommand(function(payload){
+      var action = payload && payload.action;
+      if (action === 'togglePlay') return togglePlay();
+      if (action === 'prev') return prevTrack();
+      if (action === 'next') return nextTrack();
+    });
+  }
 
   api.onStateChange(applyState);
   if (typeof api.getState === 'function') {
@@ -26514,17 +28041,20 @@ scheduleUiWarmTask(function(){
 applyUserCapsuleAutoHideState();
 applyFxFabAutoHideState();
 applyControlsAutoHidePreference();
-applyDesktopLyricsState(false);
-applyWallpaperModeState(false);
+if (!wallpaperReplicaMode) {
+  applyDesktopLyricsState(false);
+  applyWallpaperModeState(false);
+}
 setShelfMode(fx.shelf);
-applyStartupStarfieldPreset();
+if (!wallpaperReplicaMode) applyStartupStarfieldPreset();
 applyPlaylistPanelPinState(false);
 if (fx.floatLayer) createFloatLayer();
 if (fx.particleLyrics) createLyricsParticles();
 if (fx.backCover) createBackCoverLayer();
-initIdleGuideCanvas();
-var startupLoginStatusPromise = Promise.all([refreshLoginStatus(), refreshQQLoginStatus()]);
-startQQLoginStatusAutoRefresh();
+if (!wallpaperReplicaMode) initIdleGuideCanvas();
+if (wallpaperReplicaMode) initWallpaperReplica();
+var startupLoginStatusPromise = wallpaperReplicaMode ? null : Promise.all([refreshLoginStatus(), refreshQQLoginStatus()]);
+if (!wallpaperReplicaMode) startQQLoginStatusAutoRefresh();
 if (startupLoginStatusPromise && startupLoginStatusPromise.then) {
   startupLoginStatusPromise.then(function(){
     if (hasAnyPlatformLogin()) {
@@ -26555,11 +28085,14 @@ if (customLyricInput) {
     }
   });
 }
-safeRenderQueuePanel('startup');
-updateCustomCoverButton();
-updateCustomLyricControls();
-updateLikeButtons();
-setTimeout(initUpdatePreview, 9000);
+if (!wallpaperReplicaMode) {
+  restorePlayQueueState();
+  safeRenderQueuePanel('startup');
+  updateCustomCoverButton();
+  updateCustomLyricControls();
+  updateLikeButtons();
+  setTimeout(initUpdatePreview, 9000);
+}
 
 // ============================================================
 //  主循环
@@ -26581,6 +28114,7 @@ function isMainSceneCoveredBySplash() {
 }
 function getAdaptiveRenderFps() {
   if (isDeepBackgroundMode()) return 1;
+  if (isDesktopGameGuardActive()) return 12;
   if (RENDER_VISIBLE_VSYNC) return 0;
   var tier = (typeof getRenderLoadTier === 'function') ? getRenderLoadTier() : 0;
   if (typeof isRenderInteractionActive === 'function' && isRenderInteractionActive()) {
@@ -26628,7 +28162,8 @@ function animate() {
   if (isMainSceneCoveredBySplash()) {
     if (now - splashWarmRenderLast > 520) {
       splashWarmRenderLast = now;
-      renderer.render(scene, camera);
+      updateStageAuraFrame(Math.max(dt, 0.016));
+      renderMineradioScene();
     }
     return;
   }
@@ -26780,15 +28315,20 @@ function animate() {
     lyricSunAvg *= 0.995;
     lyricSunPeak = Math.max(0.48, lyricSunPeak * 0.997);
   }
+  if (wallpaperReplicaMode) applyWallpaperReplicaDynamics();
+  if (wallpaperReplicaMode && wallpaperReplicaUsesSourcePose()) applyWallpaperReplicaDirector();
+  else updateImmersiveDirector(dt);
+  updateStageAuraFrame(dt);
   audioEnergy = Math.max(smoothEnergy, beatPulse * 0.30);
   bass = Math.min(0.90, smoothBass * 1.05 + beatPulse * 0.18) * fx.intensity;
   mid  = Math.min(0.72, smoothMid * 1.12) * fx.intensity;
   treble = Math.min(0.62, smoothTreb * 1.20) * fx.intensity;
   if (fx.preset >= 4) {
     var wallpaperAudio = fx.preset === 5;
-    var ringBass = smoothBass * (wallpaperAudio ? 1.10 : 1.58) + beatPulse * (wallpaperAudio ? 0.18 : 0.42) - smoothMid * 0.16 - smoothTreb * 0.06;
-    var ringMid = smoothMid * (wallpaperAudio ? 1.16 : 1.82) - smoothBass * 0.14 - smoothTreb * 0.07;
-    var ringTreble = smoothTreb * (wallpaperAudio ? 1.34 : 2.28) - smoothMid * 0.10 - smoothBass * 0.05;
+    var lumenAudio = fx.preset === 7;
+    var ringBass = smoothBass * (wallpaperAudio ? 1.10 : (lumenAudio ? 1.28 : 1.58)) + beatPulse * (wallpaperAudio ? 0.18 : (lumenAudio ? 0.30 : 0.42)) - smoothMid * 0.16 - smoothTreb * 0.06;
+    var ringMid = smoothMid * (wallpaperAudio ? 1.16 : (lumenAudio ? 1.42 : 1.82)) - smoothBass * 0.14 - smoothTreb * 0.07;
+    var ringTreble = smoothTreb * (wallpaperAudio ? 1.34 : (lumenAudio ? 1.72 : 2.28)) - smoothMid * 0.10 - smoothBass * 0.05;
     bass = Math.pow(clamp01((ringBass - 0.050) / 0.58), 0.72) * fx.intensity;
     mid = Math.pow(clamp01((ringMid - 0.045) / 0.46), 0.78) * fx.intensity;
     treble = Math.pow(clamp01((ringTreble - 0.030) / 0.34), 0.84) * fx.intensity;
@@ -26797,6 +28337,11 @@ function animate() {
       mid = Math.min(mid, 0.40 * fx.intensity);
       treble = Math.min(treble, 0.36 * fx.intensity);
       beatPulse *= 0.34;
+    } else if (lumenAudio) {
+      bass = Math.min(bass, 0.66 * fx.intensity);
+      mid = Math.min(mid, 0.54 * fx.intensity);
+      treble = Math.min(treble, 0.50 * fx.intensity);
+      beatPulse *= 0.72;
     }
   }
   if (djMode.active) {
@@ -26816,10 +28361,20 @@ function animate() {
   uniforms.uTreble.value = treble;
   uniforms.uBeat.value   = beatPulse;
   uniforms.uEnergy.value = audioEnergy;
+  var lumenReleaseTarget = fx.preset === 7
+    ? clamp01(Math.max(0, immersiveDirectorState.normalizedEnergy - 0.52) * 0.62 + immersiveDirectorState.flux * 1.20 + immersiveDirectorState.peakForecast * 0.46 + beatPulse * 0.28) * activeStageMoodProfile().release
+    : 0;
+  uniforms.uLumenRelease.value += (lumenReleaseTarget - uniforms.uLumenRelease.value) * Math.min(1, dt * (lumenReleaseTarget > uniforms.uLumenRelease.value ? 4.8 : 1.25));
+  uniforms.uDirector.value = fx.immersiveDirector !== false ? immersiveDirectorState.particle : 1;
+  uniforms.uDepth.value = fx.depth * (fx.immersiveDirector !== false ? immersiveDirectorState.depth : 1);
+  uniforms.uBloomStrength.value = fx.bloom ? fx.bloomStrength * (fx.immersiveDirector !== false ? immersiveDirectorState.bloom : 1) : 0;
+  uniforms.uBloomSize.value = (fx.preset === 7 ? 3.08 : 2.52) + (fx.immersiveDirector !== false ? immersiveDirectorState.bloom : 1) * (fx.preset === 7 ? 0.28 : 0.18);
+  uniforms.uCoverWorld.value = fx.coverWorld !== false && fx.preset === 0 ? 1 : 0;
   uniforms.uMouseXY.value.set(mouseWorld.x, mouseWorld.y);
   uniforms.uMouseActive.value = mouseActive ? 1 : 0;
   var skullBackdropDim = fx && fx.preset === SKULL_PRESET_INDEX ? 0.58 : 1;
   var shelfDimTarget = shouldDimWallpaperForShelf() ? 0.48 : skullBackdropDim;
+  if (isDesktopGameGuardActive()) shelfDimTarget = Math.min(shelfDimTarget, 0.34);
   var shelfDimEase = shelfDimTarget < uniforms.uParticleDim.value ? 0.18 : 0.10;
   uniforms.uParticleDim.value += (shelfDimTarget - uniforms.uParticleDim.value) * Math.min(1, shelfDimEase * Math.max(1, dt * 60));
 
@@ -26846,8 +28401,10 @@ function animate() {
   if (bloomParticles) bloomParticles.visible = !skullPresetActive && fx.bloom && fx.bloomStrength > 0.01;
   if (floatGroup) floatGroup.visible = !skullPresetActive;
   if (backCoverGroup) backCoverGroup.visible = !skullPresetActive;
-  var targetRotY = orbit.centerLocked ? 0 : (headParallax.active ? headParallax.x * 0.5 : 0) + gestureRotation.y;
-  var targetRotX = orbit.centerLocked ? 0 : (headParallax.active ? -headParallax.y * 0.35 : 0) + gestureRotation.x;
+  var coverWorldYaw = fx.coverWorld !== false && fx.preset === 0 ? immersiveDirectorState.worldYaw : 0;
+  var coverWorldPitch = fx.coverWorld !== false && fx.preset === 0 ? immersiveDirectorState.worldPitch : 0;
+  var targetRotY = orbit.centerLocked ? 0 : (headParallax.active ? headParallax.x * 0.5 : 0) + gestureRotation.y + coverWorldYaw;
+  var targetRotX = orbit.centerLocked ? 0 : (headParallax.active ? -headParallax.y * 0.35 : 0) + gestureRotation.x + coverWorldPitch;
   particles.rotation.y += (targetRotY - particles.rotation.y) * 0.055;
   particles.rotation.x += (targetRotX - particles.rotation.x) * 0.055;
   if (bloomParticles) {
@@ -26861,7 +28418,9 @@ function animate() {
     backCoverGroup.rotation.copy(particles.rotation);
   }
   updateSkullParticleLayer(dt);
+  if (wallpaperReplicaMode) applyWallpaperReplicaRenderPose();
   updateStageLyrics3D(dt);
+  if (wallpaperReplicaMode) updateWallpaperReplicaProgressFrame();
   syncDesktopOverlayState();
 
   // 缩略图脉动
@@ -26871,7 +28430,7 @@ function animate() {
     if (thumbCoverEl) thumbCoverEl.style.transform = 'scale(' + s + ')';
   }
 
-  renderer.render(scene, camera);
+  renderMineradioScene();
 }
 animate();
 </script>

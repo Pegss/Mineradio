@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mineradio Wallpaper Control</title>
+  <style>
+    :root{
+      --primary:#d6f8ff;
+      --highlight:#fff0b8;
+      --glow:#9cffdf;
+      --progress:0%;
+      --cover:none;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:#fff;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",Arial,sans-serif;user-select:none}
+    body{display:flex;align-items:center;justify-content:center;padding:10px}
+    .bar{
+      position:relative;
+      width:100%;
+      height:96px;
+      border-radius:34px;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg,rgba(18,19,22,.82),rgba(3,4,6,.78));
+      box-shadow:0 24px 70px rgba(0,0,0,.54),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.05);
+      backdrop-filter:blur(28px) saturate(1.2);
+      -webkit-backdrop-filter:blur(28px) saturate(1.2);
+      overflow:hidden;
+    }
+    .bar::before{content:"";position:absolute;left:98px;right:92px;top:14px;height:3px;border-radius:99px;background:linear-gradient(90deg,rgba(255,255,255,.92) var(--progress),rgba(255,255,255,.13) var(--progress))}
+    .bar::after{content:"";position:absolute;left:43%;top:35%;width:120px;height:80px;background:radial-gradient(circle,color-mix(in srgb,var(--glow) 28%,transparent),transparent 70%);filter:blur(12px);opacity:.75;pointer-events:none}
+    .cover{position:absolute;left:26px;top:27px;width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--glow));background-image:var(--cover);background-size:cover;background-position:center;box-shadow:0 0 30px color-mix(in srgb,var(--glow) 26%,transparent),0 12px 24px rgba(0,0,0,.36)}
+    .meta{position:absolute;left:96px;top:36px;width:190px;min-width:0}
+    .title{font-size:13px;font-weight:900;line-height:1.15;color:rgba(255,255,255,.94);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .artist{margin-top:5px;font-size:11px;font-weight:760;color:rgba(255,255,255,.56);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .controls{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:18px;transform:translate(-50%,-40%)}
+    button{position:relative;z-index:2;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.78);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .16s,color .16s,transform .16s,box-shadow .16s}
+    button:hover{color:#fff;background:rgba(255,255,255,.085);transform:translateY(-1px)}
+    button svg{width:19px;height:19px;display:block;fill:currentColor}
+    .play{width:62px;height:62px;border:1px solid rgba(255,255,255,.18);background:radial-gradient(circle,color-mix(in srgb,var(--glow) 22%,rgba(255,255,255,.08)),rgba(255,255,255,.05));box-shadow:0 0 34px color-mix(in srgb,var(--glow) 36%,transparent),inset 0 1px 0 rgba(255,255,255,.16)}
+    .play svg{width:24px;height:24px}
+    .right{position:absolute;right:28px;top:0;height:100%;display:flex;align-items:center;gap:16px}
+    .time{font-size:12px;font-weight:760;color:rgba(255,255,255,.52);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+    .hide{width:32px;height:32px;color:rgba(255,255,255,.48)}
+    .hide svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+    @media (max-width:760px){
+      .bar{height:88px;border-radius:28px}
+      .meta{display:none}
+      .bar::before{left:84px;right:84px}
+      .controls{gap:12px}
+      .right{right:20px}
+      .time{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="cover"></div>
+    <div class="meta"><div id="title" class="title">Mineradio</div><div id="artist" class="artist">Ready</div></div>
+    <div class="controls">
+      <button type="button" data-action="prev" title="上一首" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+      <button id="play" class="play" type="button" data-action="togglePlay" title="播放/暂停" aria-label="播放/暂停"><svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button type="button" data-action="next" title="下一首" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+    </div>
+    <div class="right">
+      <div id="time" class="time">0:00 / 0:00</div>
+      <button class="hide" type="button" data-hide="1" title="隐藏" aria-label="隐藏"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+  </div>
+  <script>
+    'use strict';
+    var titleEl = document.getElementById('title');
+    var artistEl = document.getElementById('artist');
+    var timeEl = document.getElementById('time');
+    var playIcon = document.getElementById('playIcon');
+    function clamp(v,a,b){ v = Number(v) || 0; return Math.max(a, Math.min(b, v)); }
+    function fmt(sec){ sec = Math.max(0, Math.floor(Number(sec)||0)); return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
+    function setCover(src){
+      src = String(src || '');
+      document.documentElement.style.setProperty('--cover', src ? 'url("' + src.replace(/"/g, '%22') + '")' : 'none');
+    }
+    function applyState(state){
+      state = state || {};
+      var colors = state.colors || {};
+      document.documentElement.style.setProperty('--primary', colors.primary || '#d6f8ff');
+      document.documentElement.style.setProperty('--highlight', colors.highlight || '#fff0b8');
+      document.documentElement.style.setProperty('--glow', colors.glow || colors.secondary || '#9cffdf');
+      document.documentElement.style.setProperty('--progress', Math.round(clamp(state.progress,0,1) * 1000) / 10 + '%');
+      titleEl.textContent = state.title || 'Mineradio';
+      artistEl.textContent = state.artist || '';
+      setCover(state.cover || '');
+      var playback = state.playback || {};
+      timeEl.textContent = fmt(playback.time) + ' / ' + fmt(playback.duration);
+      playIcon.innerHTML = state.playing
+        ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+    }
+    document.addEventListener('click', function(e){
+      var hide = e.target && e.target.closest && e.target.closest('[data-hide]');
+      if (hide) {
+        if (window.desktopOverlay && window.desktopOverlay.hideWallpaperControl) window.desktopOverlay.hideWallpaperControl();
+        return;
+      }
+      var btn = e.target && e.target.closest && e.target.closest('[data-action]');
+      if (!btn) return;
+      if (window.desktopOverlay && window.desktopOverlay.sendWallpaperControlAction) {
+        window.desktopOverlay.sendWallpaperControlAction(btn.getAttribute('data-action'));
+      }
+    });
+    if (window.desktopOverlay && window.desktopOverlay.onWallpaperControlState) {
+      window.desktopOverlay.onWallpaperControlState(applyState);
+    }
+  </script>
+</body>
+</html>

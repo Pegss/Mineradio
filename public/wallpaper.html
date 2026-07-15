@@ -5,47 +5,139 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mineradio Wallpaper</title>
   <style>
-    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050608}
-    canvas{position:absolute;inset:0;width:100%;height:100%}
+    :root{
+      --primary:#d6f8ff;
+      --secondary:#9cffdf;
+      --highlight:#fff0b8;
+      --glow:#9cffdf;
+      --progress:0%;
+      --cover:none;
+      --opacity:1;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020304;color:white;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",Arial,sans-serif;user-select:none}
+    body{opacity:var(--opacity)}
+    #wall{position:absolute;inset:0;width:100%;height:100%}
+    .stage{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+    .cover-aura,.cover-ghost{position:absolute;left:50%;top:50%;width:min(48vw,54vh);aspect-ratio:1;border-radius:24px;background-image:var(--cover);background-size:cover;background-position:center;transform:translate(-50%,-50%);opacity:0;transition:opacity .45s ease}
+    .has-cover .cover-aura{opacity:.28;filter:blur(38px) saturate(1.25);mix-blend-mode:screen}
+    .has-cover .cover-ghost{opacity:.20;filter:saturate(1.08);box-shadow:0 0 120px rgba(0,0,0,.65),inset 0 0 80px rgba(255,255,255,.08)}
+    .shade{position:absolute;inset:-8%;background:radial-gradient(circle at 52% 48%,rgba(255,255,255,.05),transparent 35%),radial-gradient(circle at 50% 56%,color-mix(in srgb,var(--glow) 13%,transparent),transparent 42%),linear-gradient(180deg,rgba(0,0,0,.86),rgba(0,0,0,.18) 42%,rgba(0,0,0,.88));z-index:2;pointer-events:none}
+    .lyric-wrap{position:absolute;z-index:3;left:4vw;right:12vw;top:31vh;height:24vh;display:flex;align-items:center;justify-content:center;perspective:900px}
+    .lyric{
+      max-width:88vw;
+      padding:.12em .06em .18em;
+      font-size:clamp(52px,7.4vw,132px);
+      line-height:.98;
+      font-weight:900;
+      letter-spacing:0;
+      white-space:nowrap;
+      text-align:center;
+      color:#fff;
+      background:linear-gradient(90deg,var(--highlight) 0%,var(--highlight) max(0%,calc(var(--progress) - 5%)),var(--glow) calc(var(--progress) + 2%),var(--primary) calc(var(--progress) + 10%),var(--primary) 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-shadow:0 0 2px rgba(255,255,255,.56),0 0 18px color-mix(in srgb,var(--primary) 58%,transparent),0 0 58px color-mix(in srgb,var(--glow) 34%,transparent),0 18px 40px rgba(0,0,0,.58);
+      filter:drop-shadow(0 0 18px color-mix(in srgb,var(--primary) 35%,transparent));
+      transform:translateZ(0) rotateX(2deg);
+      animation:lyric-breathe 5.8s ease-in-out infinite;
+    }
+    .lyric.swap{animation:lyric-in .62s cubic-bezier(.16,.84,.32,1.02),lyric-breathe 5.8s ease-in-out .62s infinite}
+    @keyframes lyric-in{0%{opacity:0;transform:translate3d(0,40px,-120px) rotateX(28deg) scale(.82);filter:blur(14px)}70%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateZ(0) rotateX(2deg) scale(1)}}
+    @keyframes lyric-breathe{0%,100%{transform:translate3d(0,0,0) rotateX(2deg) scale(1)}50%{transform:translate3d(0,-8px,0) rotateX(0deg) scale(1.012)}}
+    .shelf{position:absolute;z-index:4;right:-2.2vw;top:31vh;width:min(24vw,420px);height:58vh;transform:perspective(980px) rotateY(-14deg) rotateZ(-3deg);transform-origin:center right;opacity:.86}
+    .shelf-card{position:absolute;right:0;width:100%;height:112px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(10,12,16,.48);box-shadow:0 18px 60px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10);backdrop-filter:blur(18px);overflow:hidden}
+    .shelf-card:nth-child(1){top:0;height:148px;opacity:.96}
+    .shelf-card:nth-child(2){top:172px;opacity:.52}
+    .shelf-card:nth-child(3){top:316px;opacity:.34}
+    .shelf-cover{position:absolute;left:18px;top:18px;width:84px;height:84px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--glow));background-image:var(--cover);background-size:cover;background-position:center;box-shadow:0 14px 34px rgba(0,0,0,.38)}
+    .shelf-card:nth-child(1) .shelf-cover{width:108px;height:108px}
+    .shelf-copy{position:absolute;left:122px;right:18px;top:27px}
+    .shelf-card:nth-child(1) .shelf-copy{left:144px;top:31px}
+    .shelf-kicker{font-size:11px;font-weight:800;color:rgba(255,255,255,.46);margin-bottom:8px}
+    .shelf-title{font-size:20px;font-weight:900;line-height:1.15;color:rgba(255,255,255,.92);text-shadow:0 0 18px rgba(255,255,255,.12);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .shelf-sub{margin-top:14px;font-size:12px;font-weight:800;color:rgba(255,255,255,.38);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .player{position:absolute;z-index:5;left:50%;bottom:6.6vh;width:min(44vw,880px);height:82px;transform:translateX(-50%);border:1px solid rgba(255,255,255,.14);border-radius:28px;background:rgba(4,5,7,.68);box-shadow:0 24px 68px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(22px);overflow:hidden}
+    .player::before{content:"";position:absolute;left:64px;right:90px;top:14px;height:3px;border-radius:99px;background:linear-gradient(90deg,rgba(255,255,255,.92) var(--progress),rgba(255,255,255,.12) var(--progress))}
+    .mini-cover{position:absolute;left:24px;bottom:18px;width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--glow));background-image:var(--cover);background-size:cover;background-position:center;box-shadow:0 0 28px color-mix(in srgb,var(--glow) 30%,transparent)}
+    .song{position:absolute;left:84px;bottom:19px;right:230px}
+    .song-title{font-size:13px;font-weight:900;color:rgba(255,255,255,.94);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .song-artist{margin-top:4px;font-size:11px;font-weight:800;color:rgba(255,255,255,.48);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .transport{position:absolute;left:50%;bottom:17px;width:52px;height:52px;margin-left:-26px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:radial-gradient(circle,color-mix(in srgb,var(--glow) 22%,rgba(255,255,255,.08)),rgba(255,255,255,.04));box-shadow:0 0 32px color-mix(in srgb,var(--glow) 36%,transparent),inset 0 1px 0 rgba(255,255,255,.18)}
+    .transport::before{content:"";position:absolute;left:20px;top:16px;width:4px;height:20px;border-radius:2px;background:#fff;box-shadow:9px 0 0 #fff}
+    body.paused .transport::before{left:21px;top:15px;width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:16px solid #fff;background:transparent;box-shadow:none;border-radius:0}
+    .time{position:absolute;right:28px;bottom:29px;font-size:11px;font-weight:800;color:rgba(255,255,255,.46);font-variant-numeric:tabular-nums}
+    .hud-dot{position:absolute;z-index:4;right:2.2vw;top:30vh;width:42px;height:42px;border-radius:50%;border:2px solid color-mix(in srgb,var(--primary) 70%,rgba(255,255,255,.34));background:rgba(255,255,255,.06);box-shadow:0 0 24px color-mix(in srgb,var(--glow) 30%,transparent)}
+    .hud-dot::before{content:"";position:absolute;inset:11px;border:2px solid rgba(255,255,255,.42);border-radius:4px;transform:rotate(30deg)}
+    @media (max-width:900px){
+      .lyric-wrap{left:3vw;right:3vw;top:28vh}
+      .lyric{font-size:clamp(38px,11vw,72px)}
+      .shelf{display:none}
+      .player{width:88vw}
+      .song{right:94px}
+    }
   </style>
 </head>
-<body>
+<body class="paused">
   <canvas id="wall"></canvas>
+  <div class="stage">
+    <div class="cover-aura"></div>
+    <div class="cover-ghost"></div>
+    <div class="shade"></div>
+    <div class="lyric-wrap"><div id="lyric" class="lyric">Mineradio</div></div>
+    <div class="hud-dot"></div>
+    <div class="shelf" aria-hidden="true">
+      <div class="shelf-card"><div class="shelf-cover"></div><div class="shelf-copy"><div class="shelf-kicker">NOW PLAYING</div><div id="shelfTitle" class="shelf-title">Mineradio</div><div id="shelfArtist" class="shelf-sub">Ready</div></div></div>
+      <div class="shelf-card"><div class="shelf-cover"></div><div class="shelf-copy"><div class="shelf-kicker">NEXT</div><div class="shelf-title">Visual Radio</div><div class="shelf-sub">Live shelf</div></div></div>
+      <div class="shelf-card"><div class="shelf-cover"></div><div class="shelf-copy"><div class="shelf-kicker">QUEUE</div><div class="shelf-title">Mineradio Mix</div><div class="shelf-sub">Desktop wallpaper</div></div></div>
+    </div>
+    <div class="player">
+      <div class="mini-cover"></div>
+      <div class="song"><div id="songTitle" class="song-title">Mineradio</div><div id="songArtist" class="song-artist">Ready</div></div>
+      <div class="transport"></div>
+      <div id="time" class="time">0:00 / 0:00</div>
+    </div>
+  </div>
   <script>
     'use strict';
     var canvas = document.getElementById('wall');
     var ctx = canvas.getContext('2d', { alpha:false });
-    var W = 1, H = 1, dpr = 1;
+    var lyricEl = document.getElementById('lyric');
+    var songTitleEl = document.getElementById('songTitle');
+    var songArtistEl = document.getElementById('songArtist');
+    var shelfTitleEl = document.getElementById('shelfTitle');
+    var shelfArtistEl = document.getElementById('shelfArtist');
+    var timeEl = document.getElementById('time');
+    var dpr = 1, particles = [], coverImg = null, coverSrc = '', lastText = '';
     var state = {
-      enabled:false,title:'Mineradio',artist:'',cover:'',playing:false,preset:0,opacity:1,
+      enabled:false,text:'Mineradio',progress:0,title:'Mineradio',artist:'Ready',cover:'',
+      playing:false,preset:0,opacity:1,playback:{time:0,duration:0},
+      motion:{beatPulse:0,bass:0},
       colors:{primary:'#d6f8ff',secondary:'#9cffdf',highlight:'#fff0b8',glow:'#9cffdf'}
     };
-    var coverImg = null, coverSrc = '';
-    var particles = [];
+    function clamp(v,a,b){ v = Number(v) || 0; return Math.max(a, Math.min(b, v)); }
+    function fmt(sec){ sec = Math.max(0, Math.floor(Number(sec)||0)); return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
     function hexToRgb(hex, fallback){
       hex = String(hex || fallback || '#9cffdf').trim();
-      if (/^#[0-9a-f]{3}$/i.test(hex)) hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
+      if (/^#[0-9a-f]{3}$/i.test(hex)) hex = '#' + hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3];
       if (!/^#[0-9a-f]{6}$/i.test(hex)) hex = fallback || '#9cffdf';
       return { r:parseInt(hex.slice(1,3),16), g:parseInt(hex.slice(3,5),16), b:parseInt(hex.slice(5,7),16) };
     }
-    function rgba(hex, a){
-      var c = hexToRgb(hex);
-      return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')';
-    }
-    function rand(seed){ return Math.abs(Math.sin(seed * 3187.917) * 43758.5453) % 1; }
+    function rgba(hex, a){ var c = hexToRgb(hex); return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')'; }
+    function rand(seed){ return Math.abs(Math.sin(seed * 3191.713) * 43758.5453) % 1; }
     function ensureParticles(){
-      var target = Math.min(760, Math.max(420, Math.round((innerWidth * innerHeight) / 4200)));
+      var target = Math.min(2400, Math.max(900, Math.round((innerWidth * innerHeight) / 1500)));
       while (particles.length < target) {
         var i = particles.length + 1;
-        particles.push({ seed:i * 11.37, x:rand(i), y:rand(i * 2.7), lane:rand(i * 5.9), z:rand(i * 8.1), size:.6 + rand(i * 4.2) * 2.4 });
+        particles.push({ seed:i * 13.17, x:rand(i), y:rand(i*3.1), lane:rand(i*5.6), z:rand(i*8.7), size:.45 + rand(i*2.3)*1.75 });
       }
-      if (particles.length > target + 80) particles.length = target;
+      if (particles.length > target + 100) particles.length = target;
     }
     function resize(){
-      dpr = Math.min(1.35, Math.max(1, window.devicePixelRatio || 1));
-      W = Math.max(1, Math.floor(innerWidth * dpr));
-      H = Math.max(1, Math.floor(innerHeight * dpr));
-      canvas.width = W; canvas.height = H;
+      dpr = Math.min(1.4, Math.max(1, window.devicePixelRatio || 1));
+      canvas.width = Math.max(1, Math.floor(innerWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(innerHeight * dpr));
       canvas.style.width = innerWidth + 'px';
       canvas.style.height = innerHeight + 'px';
       ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -55,6 +147,8 @@
       src = String(src || '');
       if (src === coverSrc) return;
       coverSrc = src;
+      document.documentElement.style.setProperty('--cover', src ? 'url("' + src.replace(/"/g, '%22') + '")' : 'none');
+      document.body.classList.toggle('has-cover', !!src);
       coverImg = null;
       if (!src) return;
       var img = new Image();
@@ -65,68 +159,85 @@
     function applyState(next){
       state = Object.assign({}, state, next || {});
       state.colors = Object.assign({}, state.colors, next && next.colors || {});
+      state.motion = Object.assign({}, state.motion, next && next.motion || {});
+      state.playback = Object.assign({}, state.playback, next && next.playback || {});
+      var c = state.colors;
+      document.documentElement.style.setProperty('--primary', c.primary || '#d6f8ff');
+      document.documentElement.style.setProperty('--secondary', c.secondary || '#9cffdf');
+      document.documentElement.style.setProperty('--highlight', c.highlight || '#fff0b8');
+      document.documentElement.style.setProperty('--glow', c.glow || c.secondary || '#9cffdf');
+      document.documentElement.style.setProperty('--opacity', String(clamp(state.opacity || 1, .35, 1)));
+      document.documentElement.style.setProperty('--progress', Math.round(clamp(state.progress,0,1) * 1000) / 10 + '%');
+      document.body.classList.toggle('paused', !state.playing);
       setCover(state.cover || '');
-    }
-    function drawCover(now){
-      if (!coverImg) return;
-      var side = Math.min(innerWidth, innerHeight) * (.42 + Math.sin(now * .21) * .012);
-      var x = innerWidth * .5 - side * .5;
-      var y = innerHeight * .50 - side * .5 + Math.sin(now * .37) * 8;
-      ctx.save();
-      ctx.globalAlpha = .16 * (state.opacity || 1);
-      ctx.filter = 'blur(28px) saturate(1.25)';
-      ctx.drawImage(coverImg, x - side * .12, y - side * .12, side * 1.24, side * 1.24);
-      ctx.filter = 'none';
-      ctx.globalAlpha = .20 * (state.opacity || 1);
-      ctx.drawImage(coverImg, x, y, side, side);
-      ctx.restore();
+      var text = String(state.text || state.title || 'Mineradio').trim();
+      if (text !== lastText) {
+        lastText = text;
+        lyricEl.textContent = text;
+        lyricEl.classList.remove('swap');
+        void lyricEl.offsetWidth;
+        lyricEl.classList.add('swap');
+      }
+      var title = String(state.title || 'Mineradio');
+      var artist = String(state.artist || 'Ready');
+      songTitleEl.textContent = title;
+      songArtistEl.textContent = artist;
+      shelfTitleEl.textContent = title;
+      shelfArtistEl.textContent = artist;
+      timeEl.textContent = fmt(state.playback.time) + ' / ' + fmt(state.playback.duration);
     }
     function draw(nowMs){
       var now = nowMs * .001;
       ensureParticles();
-      var opacity = Math.max(.35, Math.min(1, state.opacity || 1));
-      var primary = state.colors.primary || '#d6f8ff';
-      var secondary = state.colors.secondary || '#9cffdf';
-      var highlight = state.colors.highlight || '#fff0b8';
-      var glow = state.colors.glow || secondary;
+      var colors = state.colors || {};
+      var primary = colors.primary || '#d6f8ff';
+      var secondary = colors.secondary || '#9cffdf';
+      var highlight = colors.highlight || '#fff0b8';
+      var glow = colors.glow || secondary;
+      var beat = clamp((state.motion && state.motion.beatPulse) || 0, 0, 1.4);
+      var bass = clamp((state.motion && state.motion.bass) || 0, 0, 1.2);
       var bg = ctx.createLinearGradient(0,0,innerWidth,innerHeight);
-      bg.addColorStop(0, '#050608');
-      bg.addColorStop(.52, rgba(primary, .12 * opacity));
-      bg.addColorStop(1, rgba(secondary, .10 * opacity));
+      bg.addColorStop(0, '#020304');
+      bg.addColorStop(.42, rgba(primary, .075 + bass * .035));
+      bg.addColorStop(1, rgba(secondary, .055 + beat * .035));
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.fillStyle = bg;
       ctx.fillRect(0,0,innerWidth,innerHeight);
-      drawCover(now);
+      if (coverImg) {
+        var side = Math.max(innerWidth, innerHeight) * .74;
+        ctx.save();
+        ctx.globalAlpha = .10 + bass * .04;
+        ctx.filter = 'blur(34px) saturate(1.22)';
+        ctx.drawImage(coverImg, innerWidth*.5-side*.5, innerHeight*.5-side*.5, side, side);
+        ctx.restore();
+      }
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      var cx = innerWidth * .5;
-      var cy = innerHeight * .5 + Math.sin(now * .28) * innerHeight * .018;
-      var rx = innerWidth * .40;
-      var ry = innerHeight * .30;
+      var cx = innerWidth * .50, cy = innerHeight * .52;
+      var rx = innerWidth * (.31 + bass * .018);
+      var ry = innerHeight * (.22 + beat * .012);
       for (var i=0;i<particles.length;i++) {
         var p = particles[i];
-        var speed = .009 + rand(p.seed) * .021 + (state.playing ? .010 : 0);
-        var a = (p.x * Math.PI * 2 + now * speed + Math.sin(now * .07 + p.seed) * .14) % (Math.PI * 2);
-        var ring = .18 + p.z * .82;
-        var wobble = Math.sin(now * (.22 + rand(p.seed) * .18) + p.seed) * 12;
-        var x = cx + Math.cos(a) * rx * ring + Math.sin(now * .11 + p.seed) * 24;
-        var y = cy + Math.sin(a * (1.0 + rand(p.seed * 2) * .16)) * ry * ring + wobble;
-        var tw = Math.pow(.5 + .5 * Math.sin(now * (.50 + rand(p.seed)*.42) + p.seed), 4);
-        var r = Math.max(.7, p.size * (.8 + tw * 1.2));
-        var col = tw > .74 ? highlight : (p.lane > .55 ? secondary : glow);
-        ctx.globalAlpha = (0.045 + tw * .18 + (state.playing ? .035 : 0)) * opacity;
-        ctx.fillStyle = col;
+        var speed = .006 + rand(p.seed)*.017 + (state.playing ? .013 : .002);
+        var a = p.x * Math.PI * 2 + now * speed + Math.sin(now*.09+p.seed)*.16;
+        var ring = .15 + p.z*.95;
+        var x = cx + Math.cos(a) * rx * ring + Math.sin(now*.17+p.seed) * 34;
+        var y = cy + Math.sin(a * (1 + rand(p.seed)*.22)) * ry * ring + Math.cos(now*.12+p.seed) * 20;
+        var tw = Math.pow(.5 + .5*Math.sin(now*(.42+rand(p.seed)*.55)+p.seed), 4);
+        var size = p.size * (.9 + tw*1.6 + beat*.75);
+        ctx.globalAlpha = (.035 + tw*.16 + bass*.025 + beat*.035) * clamp(state.opacity || 1,.35,1);
+        ctx.fillStyle = tw > .78 ? highlight : (p.lane > .58 ? secondary : glow);
         ctx.beginPath();
-        ctx.arc(x,y,r,0,Math.PI*2);
+        ctx.arc(x,y,size,0,Math.PI*2);
         ctx.fill();
       }
-      var aura = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(innerWidth,innerHeight)*.54);
-      aura.addColorStop(0, rgba(highlight, .12 * opacity));
-      aura.addColorStop(.34, rgba(secondary, .08 * opacity));
+      var aura = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(innerWidth,innerHeight)*.58);
+      aura.addColorStop(0, rgba(highlight, .13 + beat*.04));
+      aura.addColorStop(.34, rgba(glow, .08 + bass*.04));
       aura.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = .9;
       ctx.fillStyle = aura;
+      ctx.globalAlpha = .85;
       ctx.fillRect(0,0,innerWidth,innerHeight);
       ctx.restore();
       requestAnimationFrame(draw);

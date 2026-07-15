@@ -39,6 +39,25 @@ contextBridge.exposeInMainWorld('desktopWindow', {
   },
   setWallpaperMode: (enabled, payload) => ipcRenderer.invoke('mineradio-wallpaper-set-enabled', !!enabled, payload || {}),
   updateWallpaperMode: (payload) => ipcRenderer.invoke('mineradio-wallpaper-update', payload || {}),
+  sendWallpaperFrame: (payload) => ipcRenderer.send('mineradio-wallpaper-frame', payload || {}),
+  onWallpaperToggleRequest: (callback) => {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, payload) => callback(payload || {});
+    ipcRenderer.on('mineradio-wallpaper-toggle-request', listener);
+    return () => ipcRenderer.removeListener('mineradio-wallpaper-toggle-request', listener);
+  },
+  onWallpaperControlCommand: (callback) => {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, payload) => callback(payload || {});
+    ipcRenderer.on('mineradio-wallpaper-control-command', listener);
+    return () => ipcRenderer.removeListener('mineradio-wallpaper-control-command', listener);
+  },
+  onWallpaperEnabledState: (callback) => {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, payload) => callback(payload || {});
+    ipcRenderer.on('mineradio-wallpaper-enabled-state', listener);
+    return () => ipcRenderer.removeListener('mineradio-wallpaper-enabled-state', listener);
+  },
   onStateChange: (callback) => {
     const listener = (_event, state) => callback(state);
     ipcRenderer.on('desktop-window-state', listener);
